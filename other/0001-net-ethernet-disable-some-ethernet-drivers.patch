@@ -1,0 +1,43 @@
+From 94bf55bd8447ccdc818a4c9756de0420e07ba5cb Mon Sep 17 00:00:00 2001
+From: Ning Cai <quic_ncai@quicinc.com>
+Date: Tue, 24 May 2022 10:23:09 -0700
+Subject: [PATCH] net: ethernet: disable some ethernet drivers
+
+Disable hisilicon and intel ethernet drivers.
+
+Change-Id: If8e9fb6c64493b4c55423161c3ab01dbf5c540e1
+Signed-off-by: Ning Cai <quic_ncai@quicinc.com>
+---
+ drivers/net/ethernet/hisilicon/Kconfig | 2 +-
+ drivers/net/ethernet/intel/Kconfig     | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/net/ethernet/hisilicon/Kconfig b/drivers/net/ethernet/hisilicon/Kconfig
+index bb062b0..4469ef5 100644
+--- a/drivers/net/ethernet/hisilicon/Kconfig
++++ b/drivers/net/ethernet/hisilicon/Kconfig
+@@ -5,7 +5,7 @@
+ 
+ config NET_VENDOR_HISILICON
+ 	bool "Hisilicon devices"
+-	default y
++	default n
+ 	depends on OF || ACPI
+ 	depends on ARM || ARM64 || COMPILE_TEST
+ 	help
+diff --git a/drivers/net/ethernet/intel/Kconfig b/drivers/net/ethernet/intel/Kconfig
+index 82744a7..bcedeeab 100644
+--- a/drivers/net/ethernet/intel/Kconfig
++++ b/drivers/net/ethernet/intel/Kconfig
+@@ -5,7 +5,7 @@
+ 
+ config NET_VENDOR_INTEL
+ 	bool "Intel devices"
+-	default y
++	default n
+ 	help
+ 	  If you have a network (Ethernet) card belonging to this class, say Y.
+ 
+-- 
+2.7.4
+
