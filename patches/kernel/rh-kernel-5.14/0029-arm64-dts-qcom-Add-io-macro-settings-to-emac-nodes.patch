@@ -1,0 +1,93 @@
+From d53d5bbd7962049af68fa393c0e49c2e7325bacb Mon Sep 17 00:00:00 2001
+From: Ning Cai <quic_ncai@quicinc.com>
+Date: Tue, 28 Jun 2022 15:11:39 -0700
+Subject: [PATCH 29/29] arm64: dts: qcom: Add io macro settings to emac nodes
+
+Added IO macro phy delay and hsr settings to sa8295p dtsi.
+
+Change-Id: If495627c0fdf4cd9c92f505f35b38278d23acd58
+Signed-off-by: Ning Cai <quic_ncai@quicinc.com>
+---
+ arch/arm64/boot/dts/qcom/sa8295p-adp.dts | 48 ++++++++++++++++++++++++++++++--
+ 1 file changed, 46 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sa8295p-adp.dts b/arch/arm64/boot/dts/qcom/sa8295p-adp.dts
+index dbe6387..d190476 100644
+--- a/arch/arm64/boot/dts/qcom/sa8295p-adp.dts
++++ b/arch/arm64/boot/dts/qcom/sa8295p-adp.dts
+@@ -863,7 +863,6 @@
+ };
+
+ &soc {
+-
+ 	mtl_rx_setup: rx-queues-config {
+ 		snps,rx-queues-to-use = <1>;
+ 		snps,rx-sched-sp;
+@@ -992,6 +991,29 @@
+ 			compatible = "qcom,emac-smmu-embedded";
+ 			iommus = <&apps_smmu 0x4C0 0xf>;
+ 		};
++
++		rgmii-io-macro-info {
++			prg-rclk-dly = <904>;
++			config-cdr-en = <1>;
++			mclk-gating-en = <1>;
++			cdr-fine-phase = <1>;
++			skip-calc-traffic = <1>;
++			data-divide-clk-sel = <0>;
++			loopback-en = <0>;
++			rx-prog-swap = <1>;
++			tx-clk-phase-shift-en = <0>;
++			dll-clock-dis = <0>;
++			mclk-freq-calc = <0x28>;
++			ddr-traffic-init-sel = <0>;
++			ddr-traffic-init-sw = <0>;
++			ddr-cal-en = <1>;
++			tcx0-cycles-dly-line = <64>;
++			tcx0-cycles-cnt = <4>;
++			test-ctl = <0xC1800000>;
++			usr-ctl = <0x2C010800>;
++			l3-master-dev = <1>;
++			ipv6-wq = <0>;
++		};
+ 	};
+
+ 	emac1_hw: qcom,ethernet@23000000 {
+@@ -1059,11 +1081,33 @@
+ 		phy-mode = "rgmii";
+ 		mac2mac;
+ 		mac2mac-rgmii-speed = <1000>;
+-		mac2mac-88Q5072;
+
+ 		emac1_emb_smmu: emac1_emb_smmu {
+ 			compatible = "qcom,emac-smmu-embedded";
+ 			iommus = <&apps_smmu 0x40 0xf>;
+ 		};
++
++		rgmii-io-macro-info {
++			prg-rclk-dly = <904>;
++			config-cdr-en = <1>;
++			mclk-gating-en = <1>;
++			cdr-fine-phase = <1>;
++			skip-calc-traffic = <1>;
++			data-divide-clk-sel = <0>;
++			loopback-en = <0>;
++			rx-prog-swap = <1>;
++			tx-clk-phase-shift-en = <0>;
++			dll-clock-dis = <0>;
++			mclk-freq-calc = <0x28>;
++			ddr-traffic-init-sel = <0>;
++			ddr-traffic-init-sw = <0>;
++			ddr-cal-en = <1>;
++			tcx0-cycles-dly-line = <64>;
++			tcx0-cycles-cnt = <4>;
++			test-ctl = <0xC1800000>;
++			usr-ctl = <0x2C010800>;
++			l3-master-dev = <1>;
++			ipv6-wq = <0>;
++		};
+ 	};
+ };
+--
+2.7.4
+
