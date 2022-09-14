@@ -1,0 +1,39 @@
+From 304ed843745b0a66633c076a1a88eebf73207fe2 Mon Sep 17 00:00:00 2001
+From: Ning Cai <quic_ncai@quicinc.com>
+Date: Wed, 15 Jun 2022 10:33:11 -0700
+Subject: [PATCH 15/29] net: stmmac: Fix ethtool get reg crash
+
+EMAC V3 DMA HW register addresses are out of buf range.
+It caused crash on dwmac4_dump_dma_regs.
+Don't call stmmac_dump_dma_regs if CONFIG_DWMAC_QCOM_VER3
+is defined.
+
+Change-Id: I26e50d8c4d6678c6afff74622b756b272c682167
+Signed-off-by: Ning Cai <quic_ncai@quicinc.com>
+---
+ drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c
+index 470793f..6bd62ab 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c
+@@ -454,6 +454,7 @@ static void stmmac_ethtool_gregs(struct net_device *dev,
+ 	u32 *reg_space = (u32 *) space;
+
+ 	stmmac_dump_mac_regs(priv, priv->hw, reg_space);
++#if !IS_ENABLED(CONFIG_DWMAC_QCOM_VER3)
+ 	stmmac_dump_dma_regs(priv, priv->ioaddr, reg_space);
+
+ 	if (!priv->plat->has_xgmac) {
+@@ -462,6 +463,7 @@ static void stmmac_ethtool_gregs(struct net_device *dev,
+ 		       &reg_space[DMA_BUS_MODE / 4],
+ 		       NUM_DWMAC1000_DMA_REGS * 4);
+ 	}
++#endif
+ }
+
+ static int stmmac_nway_reset(struct net_device *dev)
+--
+2.7.4
+

@@ -1,0 +1,551 @@
+From 0098a14bb5f06fe6c88ff8927843bb3c91a7c8bc Mon Sep 17 00:00:00 2001
+From: Sneh Shah <snehshah@codeaurora.org>
+Date: Mon, 10 Jun 2019 18:11:50 +0530
+Subject: [PATCH 07/29] net: stmmac: SDx55 EMAC HW configuration changes
+
+Add RGMII config and regulator support for EMAC HW configuration.
+Add function to read pinctrl names and init GPIOs.
+Add support for proper GPIO reset & ethqos specific changes.
+Enable run time power for ethqos.
+Update Makefile for DLKM build.
+
+Change-Id: I7b1cd3bcb7c78f5fa1c684d2523a41c51da72998
+Acked-by: Suraj Jaiswal <jsuraj@codeaurora.org>
+Acked-by: Nagarjuna Chaganti <nchagant@qti.qualcomm.com>
+Signed-off-by: Sneh Shah <snehshah@codeaurora.org>
+---
+ drivers/net/ethernet/stmicro/stmmac/Makefile       |   3 +-
+ .../ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c    | 103 ++++++------
+ .../ethernet/stmicro/stmmac/dwmac-qcom-ethqos.h    |  54 +++++++
+ .../net/ethernet/stmicro/stmmac/dwmac-qcom-gpio.c  | 179 +++++++++++++++++++++
+ drivers/net/ethernet/stmicro/stmmac/stmmac_mdio.c  |   8 +-
+ .../net/ethernet/stmicro/stmmac/stmmac_platform.c  |   5 +-
+ 6 files changed, 292 insertions(+), 60 deletions(-)
+ create mode 100644 drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.h
+ create mode 100644 drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-gpio.c
+
+diff --git a/drivers/net/ethernet/stmicro/stmmac/Makefile b/drivers/net/ethernet/stmicro/stmmac/Makefile
+index d4e12e9..62cc091 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/Makefile
++++ b/drivers/net/ethernet/stmicro/stmmac/Makefile
+@@ -20,7 +20,8 @@ obj-$(CONFIG_DWMAC_LPC18XX)	+= dwmac-lpc18xx.o
+ obj-$(CONFIG_DWMAC_MEDIATEK)	+= dwmac-mediatek.o
+ obj-$(CONFIG_DWMAC_MESON)	+= dwmac-meson.o dwmac-meson8b.o
+ obj-$(CONFIG_DWMAC_OXNAS)	+= dwmac-oxnas.o
+-obj-$(CONFIG_DWMAC_QCOM_ETHQOS)	+= dwmac-qcom-ethqos.o
++obj-$(CONFIG_DWMAC_QCOM_ETHQOS) += dwmac-qcom-eth.o
++dwmac-qcom-eth-objs		:= dwmac-qcom-ethqos.o dwmac-qcom-gpio.o
+ obj-$(CONFIG_DWMAC_ROCKCHIP)	+= dwmac-rk.o
+ obj-$(CONFIG_DWMAC_SOCFPGA)	+= dwmac-altr-socfpga.o
+ obj-$(CONFIG_DWMAC_STI)		+= dwmac-sti.o
+diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c b/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c
+index 5c74b62..a8ec143 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c
+@@ -6,16 +6,12 @@
+ #include <linux/of_device.h>
+ #include <linux/platform_device.h>
+ #include <linux/phy.h>
++#include <linux/pm_runtime.h>
++
+ #include "stmmac.h"
+ #include "stmmac_platform.h"
++#include "dwmac-qcom-ethqos.h"
+
+-#define RGMII_IO_MACRO_CONFIG		0x0
+-#define SDCC_HC_REG_DLL_CONFIG		0x4
+-#define SDCC_HC_REG_DDR_CONFIG		0xC
+-#define SDCC_HC_REG_DLL_CONFIG2		0x10
+-#define SDC4_STATUS			0x14
+-#define SDCC_USR_CTL			0x18
+-#define RGMII_IO_MACRO_CONFIG2		0x1C
+ #define RGMII_IO_MACRO_DEBUG1		0x20
+ #define EMAC_SYSTEM_LOW_POWER_DEBUG	0x28
+
+@@ -70,27 +66,7 @@
+ #define RGMII_CONFIG2_DATA_DIVIDE_CLK_SEL	BIT(6)
+ #define RGMII_CONFIG2_TX_CLK_PHASE_SHIFT_EN	BIT(5)
+
+-struct ethqos_emac_por {
+-	unsigned int offset;
+-	unsigned int value;
+-};
+-
+-struct ethqos_emac_driver_data {
+-	const struct ethqos_emac_por *por;
+-	unsigned int num_por;
+-};
+-
+-struct qcom_ethqos {
+-	struct platform_device *pdev;
+-	void __iomem *rgmii_base;
+-
+-	unsigned int rgmii_clk_rate;
+-	struct clk *rgmii_clk;
+-	unsigned int speed;
+-
+-	const struct ethqos_emac_por *por;
+-	unsigned int num_por;
+-};
++#define EMAC_I0_EMAC_CORE_HW_VERSION_RGOFFADDR 0x00000070
+
+ static int rgmii_readl(struct qcom_ethqos *ethqos, unsigned int offset)
+ {
+@@ -167,20 +143,6 @@ static void ethqos_set_func_clk_en(struct qcom_ethqos *ethqos)
+ 		      RGMII_CONFIG_FUNC_CLK_EN, RGMII_IO_MACRO_CONFIG);
+ }
+
+-static const struct ethqos_emac_por emac_v2_3_0_por[] = {
+-	{ .offset = RGMII_IO_MACRO_CONFIG,	.value = 0x00C01343 },
+-	{ .offset = SDCC_HC_REG_DLL_CONFIG,	.value = 0x2004642C },
+-	{ .offset = SDCC_HC_REG_DDR_CONFIG,	.value = 0x00000000 },
+-	{ .offset = SDCC_HC_REG_DLL_CONFIG2,	.value = 0x00200000 },
+-	{ .offset = SDCC_USR_CTL,		.value = 0x00010800 },
+-	{ .offset = RGMII_IO_MACRO_CONFIG2,	.value = 0x00002060 },
+-};
+-
+-static const struct ethqos_emac_driver_data emac_v2_3_0_data = {
+-	.por = emac_v2_3_0_por,
+-	.num_por = ARRAY_SIZE(emac_v2_3_0_por),
+-};
+-
+ static int ethqos_dll_configure(struct qcom_ethqos *ethqos)
+ {
+ 	unsigned int val;
+@@ -296,7 +258,8 @@ static int ethqos_rgmii_macro_init(struct qcom_ethqos *ethqos)
+ 			      SDCC_DDR_CONFIG_PRG_DLY_EN,
+ 			      SDCC_HC_REG_DDR_CONFIG);
+ 		rgmii_updatel(ethqos, RGMII_CONFIG_LOOPBACK_EN,
+-			      RGMII_CONFIG_LOOPBACK_EN, RGMII_IO_MACRO_CONFIG);
++			      RGMII_CONFIG_LOOPBACK_EN,
++			      RGMII_IO_MACRO_CONFIG);
+ 		break;
+
+ 	case SPEED_100:
+@@ -330,7 +293,8 @@ static int ethqos_rgmii_macro_init(struct qcom_ethqos *ethqos)
+ 			      SDCC_DDR_CONFIG_EXT_PRG_RCLK_DLY_EN,
+ 			      SDCC_HC_REG_DDR_CONFIG);
+ 		rgmii_updatel(ethqos, RGMII_CONFIG_LOOPBACK_EN,
+-			      RGMII_CONFIG_LOOPBACK_EN, RGMII_IO_MACRO_CONFIG);
++			      RGMII_CONFIG_LOOPBACK_EN,
++			      RGMII_IO_MACRO_CONFIG);
+ 		break;
+
+ 	case SPEED_10:
+@@ -345,7 +309,8 @@ static int ethqos_rgmii_macro_init(struct qcom_ethqos *ethqos)
+ 			      0, RGMII_IO_MACRO_CONFIG);
+ 		rgmii_updatel(ethqos, RGMII_CONFIG2_DATA_DIVIDE_CLK_SEL,
+ 			      0, RGMII_IO_MACRO_CONFIG2);
+-		rgmii_updatel(ethqos, RGMII_CONFIG2_TX_CLK_PHASE_SHIFT_EN,
++		rgmii_updatel(ethqos,
++			      RGMII_CONFIG2_TX_CLK_PHASE_SHIFT_EN,
+ 			      0, RGMII_IO_MACRO_CONFIG2);
+ 		rgmii_updatel(ethqos, RGMII_CONFIG_MAX_SPD_PRG_9,
+ 			      BIT(12) | GENMASK(9, 8),
+@@ -364,7 +329,8 @@ static int ethqos_rgmii_macro_init(struct qcom_ethqos *ethqos)
+ 			      SDCC_DDR_CONFIG_EXT_PRG_RCLK_DLY_EN,
+ 			      SDCC_HC_REG_DDR_CONFIG);
+ 		rgmii_updatel(ethqos, RGMII_CONFIG_LOOPBACK_EN,
+-			      RGMII_CONFIG_LOOPBACK_EN, RGMII_IO_MACRO_CONFIG);
++			      RGMII_CONFIG_LOOPBACK_EN,
++			      RGMII_IO_MACRO_CONFIG);
+ 		break;
+ 	default:
+ 		dev_err(&ethqos->pdev->dev,
+@@ -460,19 +426,26 @@ static int qcom_ethqos_probe(struct platform_device *pdev)
+ 	if (ret)
+ 		return ret;
+
+-	plat_dat = stmmac_probe_config_dt(pdev, stmmac_res.mac);
+-	if (IS_ERR(plat_dat)) {
+-		dev_err(&pdev->dev, "dt configuration failed\n");
+-		return PTR_ERR(plat_dat);
+-	}
+-
+ 	ethqos = devm_kzalloc(&pdev->dev, sizeof(*ethqos), GFP_KERNEL);
+ 	if (!ethqos) {
+ 		ret = -ENOMEM;
+ 		goto err_mem;
+ 	}
+-
+ 	ethqos->pdev = pdev;
++
++	pm_runtime_set_active(&pdev->dev);
++	pm_runtime_enable(&pdev->dev);
++	pm_runtime_forbid(&pdev->dev);
++
++	ethqos_init_reqgulators(ethqos);
++	ethqos_init_gpio(ethqos);
++
++	plat_dat = stmmac_probe_config_dt(pdev, stmmac_res.mac);
++	if (IS_ERR(plat_dat)) {
++		dev_err(&pdev->dev, "dt configuration failed\n");
++		return PTR_ERR(plat_dat);
++	}
++
+ 	ethqos->rgmii_base = devm_platform_ioremap_resource_byname(pdev, "rgmii");
+ 	if (IS_ERR(ethqos->rgmii_base)) {
+ 		ret = PTR_ERR(ethqos->rgmii_base);
+@@ -503,6 +476,23 @@ static int qcom_ethqos_probe(struct platform_device *pdev)
+ 	plat_dat->pmt = 1;
+ 	plat_dat->tso_en = of_property_read_bool(np, "snps,tso");
+
++	if (of_property_read_bool(pdev->dev.of_node,
++				  "emac-core-version")) {
++		/* Read emac core version value from dtsi */
++		ret = of_property_read_u32(pdev->dev.of_node,
++					   "emac-core-version",
++					   &ethqos->emac_ver);
++		if (ret) {
++			ETHQOSDBG(":resource emac-hw-ver! not in dtsi\n");
++			ethqos->emac_ver = EMAC_HW_NONE;
++			WARN_ON(1);
++		}
++	} else {
++		ethqos->emac_ver =
++		rgmii_readl(ethqos, EMAC_I0_EMAC_CORE_HW_VERSION_RGOFFADDR);
++	}
++	ETHQOSINFO(": emac_core_version = 0x%x\n", ethqos->emac_ver);
++
+ 	ret = stmmac_dvr_probe(&pdev->dev, plat_dat, &stmmac_res);
+ 	if (ret)
+ 		goto err_clk;
+@@ -531,12 +521,13 @@ static int qcom_ethqos_remove(struct platform_device *pdev)
+
+ 	ret = stmmac_pltfr_remove(pdev);
+ 	clk_disable_unprepare(ethqos->rgmii_clk);
++	ethqos_disable_regulators(ethqos);
+
+ 	return ret;
+ }
+
+ static const struct of_device_id qcom_ethqos_match[] = {
+-	{ .compatible = "qcom,qcs404-ethqos", .data = &emac_v2_3_0_data},
++	{ .compatible = "qcom,stmmac-ethqos", },
+ 	{ }
+ };
+ MODULE_DEVICE_TABLE(of, qcom_ethqos_match);
+@@ -545,8 +536,8 @@ static struct platform_driver qcom_ethqos_driver = {
+ 	.probe  = qcom_ethqos_probe,
+ 	.remove = qcom_ethqos_remove,
+ 	.driver = {
+-		.name           = "qcom-ethqos",
+-		.pm		= &stmmac_pltfr_pm_ops,
++		.name           = DRV_NAME,
++		//.pm		= &stmmac_pltfr_pm_ops,
+ 		.of_match_table = of_match_ptr(qcom_ethqos_match),
+ 	},
+ };
+diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.h b/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.h
+new file mode 100644
+index 00000000..1022f37
+--- /dev/null
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.h
+@@ -0,0 +1,54 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/* Copyright (c) 2021, The Linux Foundation. All rights reserved.
++ */
++#ifndef	_DWMAC_QCOM_ETHQOS_H
++#define	_DWMAC_QCOM_ETHQOS_H
++
++#define DRV_NAME "qcom-ethqos"
++#define ETHQOSDBG(fmt, args...) \
++	pr_debug(DRV_NAME " %s:%d " fmt, __func__, __LINE__, ## args)
++#define ETHQOSERR(fmt, args...) \
++	pr_err(DRV_NAME " %s:%d " fmt, __func__, __LINE__, ## args)
++#define ETHQOSINFO(fmt, args...) \
++	pr_info(DRV_NAME " %s:%d " fmt, __func__, __LINE__, ## args)
++
++#define RGMII_IO_MACRO_CONFIG		0x0
++#define SDCC_HC_REG_DLL_CONFIG		0x4
++#define SDCC_HC_REG_DDR_CONFIG		0xC
++#define SDCC_HC_REG_DLL_CONFIG2		0x10
++#define SDC4_STATUS			0x14
++#define SDCC_USR_CTL			0x18
++#define RGMII_IO_MACRO_CONFIG2		0x1C
++#define EMAC_HW_NONE 0
++
++struct ethqos_emac_por {
++	unsigned int offset;
++	unsigned int value;
++};
++
++struct ethqos_emac_driver_data {
++	struct ethqos_emac_por *por;
++	unsigned int num_por;
++};
++
++struct qcom_ethqos {
++	struct platform_device *pdev;
++	void __iomem *rgmii_base;
++
++	unsigned int rgmii_clk_rate;
++	struct clk *rgmii_clk;
++	unsigned int speed;
++
++	const struct ethqos_emac_por *por;
++	unsigned int num_por;
++	unsigned int emac_ver;
++
++	struct regulator *reg_rgmii;
++	struct regulator *reg_emac_phy;
++	struct regulator *reg_rgmii_io_pads;
++};
++
++int ethqos_init_reqgulators(struct qcom_ethqos *ethqos);
++void ethqos_disable_regulators(struct qcom_ethqos *ethqos);
++int ethqos_init_gpio(struct qcom_ethqos *ethqos);
++#endif
+diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-gpio.c b/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-gpio.c
+new file mode 100644
+index 00000000..6fb5eef
+--- /dev/null
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-gpio.c
+@@ -0,0 +1,179 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Copyright (c) 2021, The Linux Foundation. All rights reserved.
++ */
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/of_device.h>
++#include <linux/platform_device.h>
++#include <linux/phy.h>
++#include <linux/regulator/consumer.h>
++#include <linux/of_gpio.h>
++
++#include "stmmac.h"
++#include "dwmac-qcom-ethqos.h"
++
++#define EMAC_VREG_RGMII_NAME "vreg_rgmii"
++#define EMAC_VREG_EMAC_PHY_NAME "vreg_emac_phy"
++#define EMAC_VREG_RGMII_IO_PADS_NAME "vreg_rgmii_io_pads"
++
++int ethqos_init_reqgulators(struct qcom_ethqos *ethqos)
++{
++	int ret = 0;
++
++	if (of_property_read_bool(ethqos->pdev->dev.of_node,
++				  "vreg_rgmii-supply")) {
++		ethqos->reg_rgmii =
++		devm_regulator_get(&ethqos->pdev->dev, EMAC_VREG_RGMII_NAME);
++		if (IS_ERR(ethqos->reg_rgmii)) {
++			ETHQOSERR("Can not get <%s>\n", EMAC_VREG_RGMII_NAME);
++			return PTR_ERR(ethqos->reg_rgmii);
++		}
++
++		ret = regulator_enable(ethqos->reg_rgmii);
++		if (ret) {
++			ETHQOSERR("Can not enable <%s>\n",
++				  EMAC_VREG_RGMII_NAME);
++			goto reg_error;
++		}
++
++		ETHQOSDBG("Enabled <%s>\n", EMAC_VREG_RGMII_NAME);
++	}
++
++	if (of_property_read_bool(ethqos->pdev->dev.of_node,
++				  "vreg_emac_phy-supply")) {
++		ethqos->reg_emac_phy =
++		devm_regulator_get(&ethqos->pdev->dev, EMAC_VREG_EMAC_PHY_NAME);
++		if (IS_ERR(ethqos->reg_emac_phy)) {
++			ETHQOSERR("Can not get <%s>\n",
++				  EMAC_VREG_EMAC_PHY_NAME);
++			return PTR_ERR(ethqos->reg_emac_phy);
++		}
++
++		ret = regulator_enable(ethqos->reg_emac_phy);
++		if (ret) {
++			ETHQOSERR("Can not enable <%s>\n",
++				  EMAC_VREG_EMAC_PHY_NAME);
++			goto reg_error;
++		}
++
++		ETHQOSDBG("Enabled <%s>\n", EMAC_VREG_EMAC_PHY_NAME);
++	}
++
++	if (of_property_read_bool(ethqos->pdev->dev.of_node,
++				  "vreg_rgmii_io_pads-supply")) {
++		ethqos->reg_rgmii_io_pads = devm_regulator_get
++		(&ethqos->pdev->dev, EMAC_VREG_RGMII_IO_PADS_NAME);
++		if (IS_ERR(ethqos->reg_rgmii_io_pads)) {
++			ETHQOSERR("Can not get <%s>\n",
++				  EMAC_VREG_RGMII_IO_PADS_NAME);
++			return PTR_ERR(ethqos->reg_rgmii_io_pads);
++		}
++
++		ret = regulator_enable(ethqos->reg_rgmii_io_pads);
++		if (ret) {
++			ETHQOSERR("Can not enable <%s>\n",
++				  EMAC_VREG_RGMII_IO_PADS_NAME);
++			goto reg_error;
++		}
++
++		ETHQOSDBG("Enabled <%s>\n", EMAC_VREG_RGMII_IO_PADS_NAME);
++	}
++
++	return ret;
++
++reg_error:
++	ETHQOSERR("%s failed\n", __func__);
++	ethqos_disable_regulators(ethqos);
++	return ret;
++}
++EXPORT_SYMBOL(ethqos_init_reqgulators);
++
++void ethqos_disable_regulators(struct qcom_ethqos *ethqos)
++{
++	if (ethqos->reg_rgmii) {
++		regulator_disable(ethqos->reg_rgmii);
++		ethqos->reg_rgmii = NULL;
++	}
++
++	if (ethqos->reg_emac_phy) {
++		regulator_disable(ethqos->reg_emac_phy);
++		ethqos->reg_emac_phy = NULL;
++	}
++
++	if (ethqos->reg_rgmii_io_pads) {
++		regulator_disable(ethqos->reg_rgmii_io_pads);
++		ethqos->reg_rgmii_io_pads = NULL;
++	}
++}
++EXPORT_SYMBOL(ethqos_disable_regulators);
++
++static int ethqos_init_pinctrl(struct device *dev)
++{
++	struct pinctrl *pinctrl;
++	struct pinctrl_state *pinctrl_state;
++	int i = 0;
++	int num_names;
++	const char *name;
++	int ret = 0;
++
++	pinctrl = devm_pinctrl_get(dev);
++	if (IS_ERR_OR_NULL(pinctrl)) {
++		ret = PTR_ERR(pinctrl);
++		ETHQOSERR("Failed to get pinctrl, err = %d\n", ret);
++		return ret;
++	}
++
++	num_names = of_property_count_strings(dev->of_node, "pinctrl-names");
++	if (num_names < 0) {
++		dev_err(dev, "Cannot parse pinctrl-names: %d\n",
++			num_names);
++		devm_pinctrl_put(pinctrl);
++		return num_names;
++	}
++
++	for (i = 0; i < num_names; i++) {
++		ret = of_property_read_string_index(dev->of_node,
++						    "pinctrl-names",
++						    i, &name);
++
++		if (!strcmp(name, PINCTRL_STATE_DEFAULT))
++			continue;
++
++		pinctrl_state = pinctrl_lookup_state(pinctrl, name);
++		if (IS_ERR_OR_NULL(pinctrl_state)) {
++			ret = PTR_ERR(pinctrl_state);
++			ETHQOSERR("lookup_state %s failed %d\n", name, ret);
++			goto err_pinctrl;
++		}
++
++		ETHQOSDBG("pinctrl_lookup_state %s succeeded\n", name);
++
++		ret = pinctrl_select_state(pinctrl, pinctrl_state);
++		if (ret) {
++			ETHQOSERR("select_state %s failed %d\n", name, ret);
++			goto err_pinctrl;
++		}
++
++		ETHQOSDBG("pinctrl_select_state %s succeeded\n", name);
++	}
++
++	return 0;
++
++err_pinctrl:
++	devm_pinctrl_put(pinctrl);
++	return ret;
++}
++
++int ethqos_init_gpio(struct qcom_ethqos *ethqos)
++{
++	int ret = 0;
++
++	ret = ethqos_init_pinctrl(&ethqos->pdev->dev);
++	if (ret) {
++		ETHQOSERR("ethqos_init_pinctrl failed");
++		return ret;
++	}
++
++	return ret;
++}
++EXPORT_SYMBOL(ethqos_init_gpio);
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_mdio.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_mdio.c
+index a5d150c..48b7589 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_mdio.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_mdio.c
+@@ -357,7 +357,11 @@ int stmmac_mdio_reset(struct mii_bus *bus)
+ 	struct net_device *ndev = bus->priv;
+ 	struct stmmac_priv *priv = netdev_priv(ndev);
+ 	unsigned int mii_address = priv->hw->mii.addr;
++	bool active_high = true;
+
++#ifdef CONFIG_DWMAC_QCOM_ETHQOS
++	active_high = false;
++#endif
+ #ifdef CONFIG_OF
+ 	if (priv->device->of_node) {
+ 		struct gpio_desc *reset_gpio;
+@@ -376,11 +380,11 @@ int stmmac_mdio_reset(struct mii_bus *bus)
+ 		if (delays[0])
+ 			msleep(DIV_ROUND_UP(delays[0], 1000));
+
+-		gpiod_set_value_cansleep(reset_gpio, 1);
++		gpiod_set_value_cansleep(reset_gpio, active_high ? 1 : 0);
+ 		if (delays[1])
+ 			msleep(DIV_ROUND_UP(delays[1], 1000));
+
+-		gpiod_set_value_cansleep(reset_gpio, 0);
++		gpiod_set_value_cansleep(reset_gpio, active_high ? 0 : 1);
+ 		if (delays[2])
+ 			msleep(DIV_ROUND_UP(delays[2], 1000));
+ 	}
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c
+index 5ca7108..2f960b1 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c
+@@ -213,12 +213,13 @@ static int stmmac_mtl_setup(struct platform_device *pdev,
+
+ 		queue++;
+ 	}
++#ifndef CONFIG_DWMAC_QCOM_ETHQOS
+ 	if (queue != plat->rx_queues_to_use) {
+ 		ret = -EINVAL;
+ 		dev_err(&pdev->dev, "Not all RX queues were configured\n");
+ 		goto out;
+ 	}
+-
++#endif
+ 	/* Processing TX queues common config */
+ 	if (of_property_read_u32(tx_node, "snps,tx-queues-to-use",
+ 				 &plat->tx_queues_to_use))
+@@ -277,6 +278,7 @@ static int stmmac_mtl_setup(struct platform_device *pdev,
+
+ 		queue++;
+ 	}
++#ifndef CONFIG_DWMAC_QCOM_ETHQOS
+ 	if (queue != plat->tx_queues_to_use) {
+ 		ret = -EINVAL;
+ 		dev_err(&pdev->dev, "Not all TX queues were configured\n");
+@@ -284,6 +286,7 @@ static int stmmac_mtl_setup(struct platform_device *pdev,
+ 	}
+
+ out:
++#endif
+ 	of_node_put(rx_node);
+ 	of_node_put(tx_node);
+ 	of_node_put(q_node);
+--
+2.7.4
+
