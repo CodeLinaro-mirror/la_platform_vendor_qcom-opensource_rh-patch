@@ -1,7 +1,7 @@
 From 6aab2ae4c0acfac66c0311edbd326fdf5aed6c17 Mon Sep 17 00:00:00 2001
 From: Shazad Hussain <quic_shazhuss@quicinc.com>
 Date: Sat, 3 Sep 2022 11:12:32 +0530
-Subject: [PATCH 3/3] hack: arm64: dts: Add PCIE 3A node for SC8280xp
+Subject: [PATCH 3/4] hack: arm64: dts: Add PCIE 3A node for SC8280xp
 
 added changes to enable pcie 3a.
 Github: https://github.com/andersson/kernel/commits/wip/sc8280xp-next-20220420

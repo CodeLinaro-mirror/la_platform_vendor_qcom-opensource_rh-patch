@@ -1,7 +1,7 @@
 From f80f1c02250bfcd6f3454f0e560ffffabdbdfccb Mon Sep 17 00:00:00 2001
 From: Shazad Hussain <quic_shazhuss@quicinc.com>
 Date: Sat, 3 Sep 2022 11:10:16 +0530
-Subject: [PATCH 2/3] hack: phy: qcom-qmp: Add SC8280XP PCIE phy
+Subject: [PATCH 2/4] hack: phy: qcom-qmp: Add SC8280XP PCIE phy
 
 added sc8280xp pcie phy support.
 Github: https://github.com/andersson/kernel/commits/wip/sc8280xp-next-20220420
