@@ -1,0 +1,30 @@
+From c6e788ec288192e703adf7dd0166df14af8e50a5 Mon Sep 17 00:00:00 2001
+From: Ning Cai <quic_ncai@quicinc.com>
+Date: Fri, 3 Jun 2022 17:10:32 -0700
+Subject: [PATCH 15/30] net: stmmac: fix a null pointer dereference
+
+Add NULL pointer check for safety_feat_cfg before passing
+it to stmmac_safety_feat_config function.
+
+Change-Id: I125f311865092a41a836e9d42200a9514fe0f152
+Signed-off-by: Ning Cai <quic_ncai@quicinc.com>
+---
+ drivers/net/ethernet/stmicro/stmmac/stmmac_main.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+index 2853022..9413fee 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+@@ -3181,7 +3181,7 @@ static void stmmac_mtl_configuration(struct stmmac_priv *priv)
+ 
+ static void stmmac_safety_feat_configuration(struct stmmac_priv *priv)
+ {
+-	if (priv->dma_cap.asp) {
++	if (priv->dma_cap.asp && priv->plat->safety_feat_cfg) {
+ 		netdev_info(priv->dev, "Enabling Safety Features\n");
+ 		stmmac_safety_feat_config(priv, priv->ioaddr, priv->dma_cap.asp,
+ 					  priv->plat->safety_feat_cfg);
+-- 
+2.7.4
+

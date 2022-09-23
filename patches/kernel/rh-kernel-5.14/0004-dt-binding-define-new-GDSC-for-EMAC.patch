@@ -1,0 +1,28 @@
+From 65c74d49bb15e41a73e267d8101e205f5d494584 Mon Sep 17 00:00:00 2001
+From: Ning Cai <quic_ncai@quicinc.com>
+Date: Thu, 22 Sep 2022 19:38:33 -0700
+Subject: [PATCH 04/30] dt-binding: define new GDSC for EMAC
+
+Define EMAC_0_GDSC and EMAC_0_GDSC for sa8450p.
+
+Change-Id: I8dad816554a58dc865839bd66e35212d0ae4359e
+Signed-off-by: Ning Cai <quic_ncai@quicinc.com>
+---
+ include/dt-bindings/clock/qcom,gcc-sc8280xp.h | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/include/dt-bindings/clock/qcom,gcc-sc8280xp.h b/include/dt-bindings/clock/qcom,gcc-sc8280xp.h
+index cb2fb63..e3216cf 100644
+--- a/include/dt-bindings/clock/qcom,gcc-sc8280xp.h
++++ b/include/dt-bindings/clock/qcom,gcc-sc8280xp.h
+@@ -492,5 +492,6 @@
+ #define USB30_MP_GDSC					9
+ #define USB30_PRIM_GDSC					10
+ #define USB30_SEC_GDSC					11
+-
++#define EMAC_0_GDSC					12
++#define EMAC_1_GDSC					13
+ #endif
+-- 
+2.7.4
+
