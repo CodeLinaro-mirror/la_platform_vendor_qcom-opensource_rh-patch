@@ -1,4 +1,4 @@
-From 6aab2ae4c0acfac66c0311edbd326fdf5aed6c17 Mon Sep 17 00:00:00 2001
+From 4ce0207ae8071ffa68f6bad7fcf5718c59402722 Mon Sep 17 00:00:00 2001
 From: Shazad Hussain <quic_shazhuss@quicinc.com>
 Date: Sat, 3 Sep 2022 11:12:32 +0530
 Subject: [PATCH 3/4] hack: arm64: dts: Add PCIE 3A node for SC8280xp
@@ -9,20 +9,19 @@ Github: https://github.com/andersson/kernel/commits/wip/sc8280xp-next-20220420
 Change-Id: I53c1f8f46297af6376f06a8edca9495f2a702050
 Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
 ---
- arch/arm64/boot/dts/qcom/sa8295p-adp.dts |  21 +++++
- arch/arm64/boot/dts/qcom/sa8540p.dtsi    |  11 +++
- arch/arm64/boot/dts/qcom/sc8280xp.dtsi   | 148 +++++++++++++++++++++++++++++++
- 3 files changed, 180 insertions(+)
+ arch/arm64/boot/dts/qcom/sa8540p-adp.dtsi |  21 +++++
+ arch/arm64/boot/dts/qcom/sa8540p.dtsi     |  11 +++
+ arch/arm64/boot/dts/qcom/sc8280xp.dtsi    | 148 +++++++++++++++++++++++++++++-
+ 3 files changed, 179 insertions(+), 1 deletion(-)
 
-diff --git a/arch/arm64/boot/dts/qcom/sa8295p-adp.dts b/arch/arm64/boot/dts/qcom/sa8295p-adp.dts
-index a9c93fe..acae390 100644
---- a/arch/arm64/boot/dts/qcom/sa8295p-adp.dts
-+++ b/arch/arm64/boot/dts/qcom/sa8295p-adp.dts
-@@ -70,6 +70,14 @@
- 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+diff --git a/arch/arm64/boot/dts/qcom/sa8540p-adp.dtsi b/arch/arm64/boot/dts/qcom/sa8540p-adp.dtsi
+index 2df31b5..b7b64a4 100644
+--- a/arch/arm64/boot/dts/qcom/sa8540p-adp.dtsi
++++ b/arch/arm64/boot/dts/qcom/sa8540p-adp.dtsi
+@@ -49,6 +49,14 @@
  			regulator-allow-set-load;
  		};
-+
+ 
 +		vreg_l11a: ldo11 {
 +			regulator-name = "vreg_l11a";
 +			regulator-min-microvolt = <880000>;
@@ -30,11 +29,12 @@ index a9c93fe..acae390 100644
 +			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 +			regulator-allow-set-load;
 +		};
++
+ 		vreg_l13a: ldo13 {
+ 			regulator-name = "vreg_l13a";
+ 			regulator-min-microvolt = <3072000>;
+@@ -157,6 +165,19 @@
  	};
- 
- 	pmm8540-c-regulators {
-@@ -179,6 +187,19 @@
- 	status = "okay";
  };
  
 +&pcie3a {
@@ -54,12 +54,12 @@ index a9c93fe..acae390 100644
  	status = "okay";
  };
 diff --git a/arch/arm64/boot/dts/qcom/sa8540p.dtsi b/arch/arm64/boot/dts/qcom/sa8540p.dtsi
-index ed8479d..bfd0a22 100644
+index 8ea2886..9bcfe1a 100644
 --- a/arch/arm64/boot/dts/qcom/sa8540p.dtsi
 +++ b/arch/arm64/boot/dts/qcom/sa8540p.dtsi
-@@ -127,3 +127,14 @@
- 		};
- 	};
+@@ -131,3 +131,14 @@
+ &rpmhpd {
+ 	compatible = "qcom,sa8540p-rpmhpd";
  };
 +
 +&pcie3a {
@@ -73,24 +73,20 @@ index ed8479d..bfd0a22 100644
 +		<0x02000000 0x6 0x00000000 0x6 0x00000000 0x2 0x00000000>;
 +};
 diff --git a/arch/arm64/boot/dts/qcom/sc8280xp.dtsi b/arch/arm64/boot/dts/qcom/sc8280xp.dtsi
-index e34b93f..5fb1e21 100644
+index edb4c9b..1f0ad59 100644
 --- a/arch/arm64/boot/dts/qcom/sc8280xp.dtsi
 +++ b/arch/arm64/boot/dts/qcom/sc8280xp.dtsi
-@@ -705,10 +705,12 @@
- 			#power-domain-cells = <1>;
- 			clocks = <&rpmhcc RPMH_CXO_CLK>,
- 				 <&sleep_clk>,
+@@ -731,7 +731,7 @@
+ 				 <0>,
+ 				 <0>,
+ 				 <0>,
+-				 <0>,
 +				 <&pcie3a_lane>,
- 				 <&usb_0_ssphy>,
- 				 <&usb_1_ssphy>;
- 			clock-names = "bi_tcxo",
- 				      "sleep_clk",
-+				      "pcie_3a_pipe_clk",
- 				      "usb3_phy_wrapper_gcc_usb30_pipe_clk",
- 				      "usb3_uni_phy_sec_gcc_usb30_pipe_clk";
- 			power-domains = <&rpmhpd SC8280XP_CX>;
-@@ -1314,6 +1316,126 @@
- 			#freq-domain-cells = <1>;
+ 				 <0>,
+ 				 <0>,
+ 				 <0>,
+@@ -1690,6 +1690,126 @@
+ 			#interrupt-cells = <4>;
  		};
  
 +		pcie3a: pci@1c10000 {
@@ -216,8 +212,8 @@ index e34b93f..5fb1e21 100644
  		tlmm: pinctrl@f100000 {
  			compatible = "qcom,sc8280xp-tlmm";
  			reg = <0 0x0f100000 0 0x300000>;
-@@ -2462,3 +2584,29 @@
- 		clock-frequency = <500000>;
+@@ -2431,3 +2551,29 @@
+ 			     <GIC_PPI 10 (GIC_CPU_MASK_SIMPLE(8) | IRQ_TYPE_LEVEL_LOW)>;
  	};
  };
 +

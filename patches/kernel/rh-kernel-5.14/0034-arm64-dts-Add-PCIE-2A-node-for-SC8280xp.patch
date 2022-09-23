@@ -1,4 +1,4 @@
-From 5134df6481d6d95cceb4973af104b9e4e2f79535 Mon Sep 17 00:00:00 2001
+From 136bd43986f1ca52245f140055ad363af6380489 Mon Sep 17 00:00:00 2001
 From: Shazad Hussain <quic_shazhuss@quicinc.com>
 Date: Fri, 16 Sep 2022 14:58:43 +0530
 Subject: [PATCH 4/4] arm64: dts: Add PCIE 2A node for SC8280xp
@@ -10,17 +10,17 @@ Github: https://github.com/andersson/kernel/commits/wip/sc8280xp-next-20220420
 Change-Id: I7366efdb06cd8fff487579fa2f7ac500f98ef9bc
 Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
 ---
- arch/arm64/boot/dts/qcom/sa8295p-adp.dts |  15 ++-
- arch/arm64/boot/dts/qcom/sa8540p.dtsi    |   2 +-
- arch/arm64/boot/dts/qcom/sc8280xp.dtsi   | 152 ++++++++++++++++++++++++++++++-
- 3 files changed, 162 insertions(+), 7 deletions(-)
+ arch/arm64/boot/dts/qcom/sa8540p-adp.dtsi |  15 ++-
+ arch/arm64/boot/dts/qcom/sa8540p.dtsi     |   2 +-
+ arch/arm64/boot/dts/qcom/sc8280xp.dtsi    | 150 +++++++++++++++++++++++++++++-
+ 3 files changed, 160 insertions(+), 7 deletions(-)
 
-diff --git a/arch/arm64/boot/dts/qcom/sa8295p-adp.dts b/arch/arm64/boot/dts/qcom/sa8295p-adp.dts
-index acae390..1b0b588 100644
---- a/arch/arm64/boot/dts/qcom/sa8295p-adp.dts
-+++ b/arch/arm64/boot/dts/qcom/sa8295p-adp.dts
-@@ -187,19 +187,26 @@
- 	status = "okay";
+diff --git a/arch/arm64/boot/dts/qcom/sa8540p-adp.dtsi b/arch/arm64/boot/dts/qcom/sa8540p-adp.dtsi
+index b7b64a4..39267f0 100644
+--- a/arch/arm64/boot/dts/qcom/sa8540p-adp.dtsi
++++ b/arch/arm64/boot/dts/qcom/sa8540p-adp.dtsi
+@@ -165,19 +165,26 @@
+ 	};
  };
  
 -&pcie3a {
@@ -51,10 +51,10 @@ index acae390..1b0b588 100644
  	status = "okay";
  };
 diff --git a/arch/arm64/boot/dts/qcom/sa8540p.dtsi b/arch/arm64/boot/dts/qcom/sa8540p.dtsi
-index bfd0a22..093aa96 100644
+index 9bcfe1a..ff7533f 100644
 --- a/arch/arm64/boot/dts/qcom/sa8540p.dtsi
 +++ b/arch/arm64/boot/dts/qcom/sa8540p.dtsi
-@@ -136,5 +136,5 @@
+@@ -140,5 +140,5 @@
  	      <0 0x40100000 0 0x100000>;
  
  	ranges = <0x01000000 0x0 0x40200000 0 0x40200000 0x0 0x100000>,
@@ -62,27 +62,29 @@ index bfd0a22..093aa96 100644
 +		<0x03000000 0x6 0x00000000 0x6 0x00000000 0x2 0x00000000>;
  };
 diff --git a/arch/arm64/boot/dts/qcom/sc8280xp.dtsi b/arch/arm64/boot/dts/qcom/sc8280xp.dtsi
-index 5fb1e21..8876c0d 100644
+index 1f0ad59..e6ca57e 100644
 --- a/arch/arm64/boot/dts/qcom/sc8280xp.dtsi
 +++ b/arch/arm64/boot/dts/qcom/sc8280xp.dtsi
-@@ -705,12 +705,14 @@
- 			#power-domain-cells = <1>;
- 			clocks = <&rpmhcc RPMH_CXO_CLK>,
- 				 <&sleep_clk>,
+@@ -729,7 +729,7 @@
+ 				 <0>,
+ 				 <0>,
+ 				 <0>,
+-				 <0>,
 +				 <&pcie2a_lane>,
+ 				 <0>,
  				 <&pcie3a_lane>,
- 				 <&usb_0_ssphy>,
- 				 <&usb_1_ssphy>;
- 			clock-names = "bi_tcxo",
- 				      "sleep_clk",
--				      "pcie_3a_pipe_clk",
-+					  "pcie_2a_pipe_clk",
-+					  "pcie_3a_pipe_clk",
- 				      "usb3_phy_wrapper_gcc_usb30_pipe_clk",
- 				      "usb3_uni_phy_sec_gcc_usb30_pipe_clk";
- 			power-domains = <&rpmhpd SC8280XP_CX>;
-@@ -1316,6 +1318,128 @@
- 			#freq-domain-cells = <1>;
+ 				 <0>,
+@@ -1319,7 +1319,7 @@
+ 			clock-names = "aux", "ref_clk_src", "ref", "com_aux";
+ 
+ 			resets = <&gcc GCC_USB3_PHY_PRIM_BCR>,
+-				 <&gcc GCC_USB3_DP_PHY_PRIM_BCR>;
++				 <&gcc GCC_USB4_DP_PHY_PRIM_BCR>;
+ 			reset-names = "phy", "common";
+ 
+ 			power-domains = <&gcc USB30_PRIM_GDSC>;
+@@ -1690,6 +1690,128 @@
+ 			#interrupt-cells = <4>;
  		};
  
 +/* FIXME: sort by unit address */
@@ -210,16 +212,7 @@ index 5fb1e21..8876c0d 100644
  		pcie3a: pci@1c10000 {
  			compatible = "qcom,pcie-sc8280xp", "snps,dw-pcie";
  			reg = <0 0x01c10000 0 0x3000>,
-@@ -2012,7 +2136,7 @@
- 			clock-names = "aux", "ref_clk_src", "ref", "com_aux";
- 
- 			resets = <&gcc GCC_USB3_PHY_PRIM_BCR>,
--			         <&gcc GCC_USB3_DP_PHY_PRIM_BCR>;
-+			         <&gcc GCC_USB4_DP_PHY_PRIM_BCR>;
- 			reset-names = "phy", "common";
- 
- 			power-domains = <&gcc USB30_PRIM_GDSC>;
-@@ -2587,6 +2711,30 @@
+@@ -2554,6 +2676,30 @@
  
  /* FIXME: include in node directly? */
  &tlmm {
