@@ -1,0 +1,33 @@
+From 057088eabb8fe9fa5894c29391a1311571238446 Mon Sep 17 00:00:00 2001
+From: Rajiv Vishwakarma <quic_rvishwak@quicinc.com>
+Date: Wed, 14 Sep 2022 17:04:27 +0530
+Subject: [PATCH 5/7] fastrpc: disabling the session check for 2 PDs support
+ for fastrpc
+
+Change-Id: I8bd5c28a08ac0bd069556dae5ca58055c73353b8
+Signed-off-by: Rajiv Vishwakarma <quic_rvishwak@quicinc.com>
+---
+ drivers/char/adsprpc.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/char/adsprpc.c b/drivers/char/adsprpc.c
+index df4d570..2188c94 100644
+--- a/drivers/char/adsprpc.c
++++ b/drivers/char/adsprpc.c
+@@ -5840,11 +5840,13 @@ int fastrpc_get_info(struct fastrpc_file *fl, uint32_t *info)
+ 	if (err)
+ 		goto bail;
+ 
++#if 0	
+ 	VERIFY(err, !fastrpc_session_exists(me, cid, fl->tgid));
+ 	if (err) {
+ 		err = -EEXIST;
+ 		goto bail;
+ 	}
++#endif
+ 
+ 	if (cid == NOTIF_DEV_CID) {
+ 		fl->cid = cid;
+-- 
+2.7.4
+

@@ -1,0 +1,176 @@
+From f966d8fdaf61187cb07339938cf6c203c606ca84 Mon Sep 17 00:00:00 2001
+From: Rajiv Vishwakarma <quic_rvishwak@quicinc.com>
+Date: Wed, 14 Sep 2022 16:39:02 +0530
+Subject: [PATCH 4/7] fastrpc: Enabling FastRPC and it's dependent
+ configurations
+
+Change-Id: I318a4b2e1a0a2d8de1f6a6815cb2ac271af6937a
+Signed-off-by: Rajiv Vishwakarma <quic_rvishwak@quicinc.com>
+---
+ .../generic/arm/aarch64/CONFIG_ARCH_MMAP_RND_COMPAT_BITS                 | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_ARM64_ERRATUM_1418040    | 1 +
+ .../configs/custom-overrides/generic/arm/aarch64/CONFIG_ARMV8_DEPRECATED | 1 +
+ redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_COMPAT        | 1 +
+ .../configs/custom-overrides/generic/arm/aarch64/CONFIG_HWSPINLOCK_QCOM  | 1 +
+ redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_KUSER_HELPERS | 1 +
+ redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_ADSPRPC  | 1 +
+ redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_AOSS_QMP | 1 +
+ redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_APR      | 1 +
+ redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_Q6V5_PAS | 1 +
+ redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMEM     | 1 +
+ redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMP2P    | 1 +
+ redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SYSMON   | 1 +
+ redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QRTR          | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_GLINK_RPM     | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_GLINK_SMEM    | 1 +
+ .../configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_SMD   | 1 +
+ redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_UID16         | 1 +
+ 18 files changed, 18 insertions(+)
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARCH_MMAP_RND_COMPAT_BITS
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARM64_ERRATUM_1418040
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARMV8_DEPRECATED
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_COMPAT
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_HWSPINLOCK_QCOM
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_KUSER_HELPERS
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_ADSPRPC
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_AOSS_QMP
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_APR
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_Q6V5_PAS
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMEM
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMP2P
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SYSMON
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QRTR
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_GLINK_RPM
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_GLINK_SMEM
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_SMD
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_UID16
+
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARCH_MMAP_RND_COMPAT_BITS b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARCH_MMAP_RND_COMPAT_BITS
+new file mode 100644
+index 00000000..2925d2a062
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARCH_MMAP_RND_COMPAT_BITS
+@@ -0,0 +1 @@
++CONFIG_ARCH_MMAP_RND_COMPAT_BITS=11
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARM64_ERRATUM_1418040 b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARM64_ERRATUM_1418040
+new file mode 100644
+index 00000000..06e9dc0
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARM64_ERRATUM_1418040
+@@ -0,0 +1 @@
++CONFIG_ARM64_ERRATUM_1418040=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARMV8_DEPRECATED b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARMV8_DEPRECATED
+new file mode 100644
+index 00000000..ed87b7c
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARMV8_DEPRECATED
+@@ -0,0 +1 @@
++# CONFIG_ARMV8_DEPRECATED is not set
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_COMPAT b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_COMPAT
+new file mode 100644
+index 00000000..9b072ba
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_COMPAT
+@@ -0,0 +1 @@
++CONFIG_COMPAT=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_HWSPINLOCK_QCOM b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_HWSPINLOCK_QCOM
+new file mode 100644
+index 00000000..75e8ac7
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_HWSPINLOCK_QCOM
+@@ -0,0 +1 @@
++CONFIG_HWSPINLOCK_QCOM=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_KUSER_HELPERS b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_KUSER_HELPERS
+new file mode 100644
+index 00000000..b61b9dd
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_KUSER_HELPERS
+@@ -0,0 +1 @@
++CONFIG_KUSER_HELPERS=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_ADSPRPC b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_ADSPRPC
+new file mode 100644
+index 00000000..5d4d960
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_ADSPRPC
+@@ -0,0 +1 @@
++CONFIG_QCOM_ADSPRPC=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_AOSS_QMP b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_AOSS_QMP
+new file mode 100644
+index 00000000..f0b9eb5
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_AOSS_QMP
+@@ -0,0 +1 @@
++CONFIG_QCOM_AOSS_QMP=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_APR b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_APR
+new file mode 100644
+index 00000000..5887598
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_APR
+@@ -0,0 +1 @@
++CONFIG_QCOM_APR=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_Q6V5_PAS b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_Q6V5_PAS
+new file mode 100644
+index 00000000..8455213
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_Q6V5_PAS
+@@ -0,0 +1 @@
++CONFIG_QCOM_Q6V5_PAS=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMEM b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMEM
+new file mode 100644
+index 00000000..f467120
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMEM
+@@ -0,0 +1 @@
++CONFIG_QCOM_SMEM=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMP2P b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMP2P
+new file mode 100644
+index 00000000..5f16f2a
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMP2P
+@@ -0,0 +1 @@
++CONFIG_QCOM_SMP2P=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SYSMON b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SYSMON
+new file mode 100644
+index 00000000..d6281c7
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SYSMON
+@@ -0,0 +1 @@
++CONFIG_QCOM_SYSMON=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QRTR b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QRTR
+new file mode 100644
+index 00000000..37a45cd
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QRTR
+@@ -0,0 +1 @@
++CONFIG_QRTR=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_GLINK_RPM b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_GLINK_RPM
+new file mode 100644
+index 00000000..1199731
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_GLINK_RPM
+@@ -0,0 +1 @@
++CONFIG_RPMSG_QCOM_GLINK_RPM=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_GLINK_SMEM b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_GLINK_SMEM
+new file mode 100644
+index 00000000..0df98a5
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_GLINK_SMEM
+@@ -0,0 +1 @@
++CONFIG_RPMSG_QCOM_GLINK_SMEM=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_SMD b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_SMD
+new file mode 100644
+index 00000000..cf16b77
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RPMSG_QCOM_SMD
+@@ -0,0 +1 @@
++CONFIG_RPMSG_QCOM_SMD=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_UID16 b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_UID16
+new file mode 100644
+index 00000000..c766b90
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_UID16
+@@ -0,0 +1 @@
++CONFIG_UID16=y
+-- 
+2.7.4
+
