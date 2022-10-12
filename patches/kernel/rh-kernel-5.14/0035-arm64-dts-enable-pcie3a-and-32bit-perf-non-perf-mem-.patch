@@ -1,0 +1,101 @@
+From f98afbc7c87367d45b3b4b33045d4899bfe2a0e3 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Fri, 30 Sep 2022 12:16:34 +0530
+Subject: [PATCH] arm64: dts: enable pcie3a and 32bit perf non-perf mem region
+ for sc8280xp
+
+pcie 3a is enabled for adp-ride with 32bit perf and non-perf mem regions,
+we see below issue when 2a and 3a are enabled together so 2a is
+disabled currently for adp-ride.
+[   13.314912] Call trace:
+[   13.314914]  rpmh_write_batch+0x244/0x270
+[   13.314916]  qcom_icc_bcm_voter_commit+0x2dc/0x4c0
+[   13.314919]  qcom_icc_set+0x30/0x40
+[   13.314921]  apply_constraints+0x80/0xc0
+[   13.314924]  icc_set_bw+0xac/0x2f0
+[   13.314927]  geni_icc_set_bw+0x38/0xb0
+[   13.314929]  qcom_geni_serial_probe+0x198/0x420
+[   13.314933]  platform_probe+0x90/0xf0
+[   13.314936]  really_probe+0x114/0x3c0
+[   13.314939]  __driver_probe_device+0xe4/0x198
+[   13.314941]  driver_probe_device+0x50/0x108
+[   13.314944]  __device_attach_driver+0xb8/0x130
+[   13.314946]  bus_for_each_drv+0x80/0xe0
+[   13.314948]  __device_attach+0xf8/0x180
+[   13.314951]  device_initial_probe+0x24/0x30
+[   13.314953]  bus_probe_device+0xa0/0xa8
+[   13.314956]  device_add+0x504/0x868
+[   13.314957]  of_device_add+0x48/0x68
+[   13.314960]  of_platform_device_create_pdata+0xac/0x100
+[   13.314962]  of_platform_bus_create+0x18c/0x4a8
+[   13.314964]  of_platform_populate+0x5c/0x118
+[   13.314965]  devm_of_platform_populate+0x5c/0xb8
+[   13.314967]  geni_se_probe+0x74/0x100
+[   13.314968]  platform_probe+0x90/0xf0
+[   13.314971]  really_probe+0x114/0x3c0
+[   13.314974]  __driver_probe_device+0xe4/0x198
+[   13.314977]  driver_probe_device+0x50/0x108
+[   13.314979]  __device_attach_driver+0xb8/0x130
+[   13.314982]  bus_for_each_drv+0x80/0xe0
+[   13.314984]  __device_attach+0xf8/0x180
+[   13.314986]  device_initial_probe+0x24/0x30
+[   13.314989]  bus_probe_device+0xa0/0xa8
+[   13.314991]  deferred_probe_work_func+0xb8/0x110
+[   13.314994]  process_one_work+0x190/0x490
+[   13.314998]  worker_thread+0x368/0x3f8
+[   13.315000]  kthread+0x140/0x180
+[   13.315001]  ret_from_fork+0x10/0x20
+[   13.315004] ---[ end trace 0000000000000002 ]---
+[   14.315149] SHZ: rpmh_write_batch 394 time_left:0
+[   14.315151] Error sending AMC RPMH requests (-110)
+
+note:only supports SOC1.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+---
+ arch/arm64/boot/dts/qcom/sa8540p-adp-ride.dts | 16 ++++++++++++++++
+ arch/arm64/boot/dts/qcom/sa8540p.dtsi         |  3 ++-
+ 2 files changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sa8540p-adp-ride.dts b/arch/arm64/boot/dts/qcom/sa8540p-adp-ride.dts
+index 6387d42610ed..7b6ee911cd04 100644
+--- a/arch/arm64/boot/dts/qcom/sa8540p-adp-ride.dts
++++ b/arch/arm64/boot/dts/qcom/sa8540p-adp-ride.dts
+@@ -20,6 +20,22 @@ aliases {
+ 	};
+ };
+ 
++&pcie2a {
++	status = "disabled";
++};
++
++&pcie2a_phy {
++	status = "disabled";
++};
++
++&pcie3a {
++	status = "okay";
++};
++
++&pcie3a_phy {
++	status = "okay";
++};
++
+ &ufs_card_hc {
+ 	/* Currently broken on this board */
+ 	status = "disabled";
+diff --git a/arch/arm64/boot/dts/qcom/sa8540p.dtsi b/arch/arm64/boot/dts/qcom/sa8540p.dtsi
+index ff7533f65fff..fc6a0e8abfed 100644
+--- a/arch/arm64/boot/dts/qcom/sa8540p.dtsi
++++ b/arch/arm64/boot/dts/qcom/sa8540p.dtsi
+@@ -140,5 +140,6 @@ &pcie3a {
+ 	      <0 0x40100000 0 0x100000>;
+ 
+ 	ranges = <0x01000000 0x0 0x40200000 0 0x40200000 0x0 0x100000>,
+-		<0x03000000 0x6 0x00000000 0x6 0x00000000 0x2 0x00000000>;
++			 <0x02000000 0x0 0x40300000 0 0x40300000 0x0 0x20000000>,
++		     <0x03000000 0x6 0x00000000 0x6 0x00000000 0x2 0x00000000>;
+ };
+-- 
+2.38.0
+
