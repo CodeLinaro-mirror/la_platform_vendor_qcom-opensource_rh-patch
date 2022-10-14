@@ -43,7 +43,8 @@ PCIe:
 0032-hack-phy-qcom-qmp-Add-SC8280XP-PCIE-phy.patch
 0033-hack-arm64-dts-Add-PCIE-3A-node-for-SC8280xp.patch
 0034-arm64-dts-Add-PCIE-2A-node-for-SC8280xp.patch
-
+0035-arm64-dts-enable-pcie3a-and-32bit-perf-non-perf-mem-.patch
+ 
 FastRPC:
 =======
 0036-fastrpc-Adding-downstream-fastrpc-support-from-msm-k.patch
