@@ -1,0 +1,31 @@
+From ae10a9e97273d520f50415c261971e216d49323a Mon Sep 17 00:00:00 2001
+From: Sankalp Negi <quic_snegi@quicinc.com>
+Date: Wed, 19 Oct 2022 00:52:35 -0700
+Subject: [PATCH] drivers: qcom: socinfo: Add Lemans SoC IDs
+
+Add Lemans SoC ID's for IVI and ADAS platform.
+
+Change-Id: Iaac9ce99f18ab00427f183ab632c7f082a4558d5
+Signed-off-by: Sankalp Negi <quic_snegi@quicinc.com>
+---
+ drivers/soc/qcom/socinfo.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/drivers/soc/qcom/socinfo.c b/drivers/soc/qcom/socinfo.c
+index 4554fb8655d3..e7e0fba1904d 100644
+--- a/drivers/soc/qcom/socinfo.c
++++ b/drivers/soc/qcom/socinfo.c
+@@ -334,6 +334,10 @@ static const struct soc_id soc_id[] = {
+ 	{ 482, "SM8450" },
+ 	{ 487, "SC7280" },
+ 	{ 495, "SC7180P" },
++	{ 532, "LEMANSAU_IVI" },
++	{ 533, "LEMANSAU_ADAS_H" },
++	{ 534, "LEMANSAU_IVI_ADAS" },
++	{ 535, "LEMANSAU_ADAS" },
+ };
+ 
+ static const char *socinfo_machine(struct device *dev, unsigned int id)
+-- 
+2.17.1
+
