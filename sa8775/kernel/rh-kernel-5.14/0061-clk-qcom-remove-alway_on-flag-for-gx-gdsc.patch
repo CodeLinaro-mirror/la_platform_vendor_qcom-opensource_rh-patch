@@ -1,0 +1,32 @@
+From 1ea66a9c11378fed854f4b7580b4cc50609dee67 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Fri, 11 Nov 2022 17:09:57 +0530
+Subject: [PATCH 61/65] clk: qcom: remove alway_on flag for gx gdsc
+
+removed ALWAYS_ON and added AON_RESET for GX GDSC,
+it's is expected to be turned ON after GFX f/w load
+is done and from gpu clock driver it's skips
+power_on from gdsc_gx_do_nothing_enable.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: Id06b90051dbbd53b9f926fa207c35c80453b8066
+---
+ drivers/clk/qcom/gpucc-lemans.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/clk/qcom/gpucc-lemans.c b/drivers/clk/qcom/gpucc-lemans.c
+index 865f58260724..f08bbae71638 100644
+--- a/drivers/clk/qcom/gpucc-lemans.c
++++ b/drivers/clk/qcom/gpucc-lemans.c
+@@ -544,7 +544,7 @@ static struct gdsc gx_gdsc = {
+ 		.power_on = gdsc_gx_do_nothing_enable,
+ 	},
+ 	.pwrsts = PWRSTS_OFF_ON,
+-	.flags = RETAIN_FF_ENABLE | ALWAYS_ON,
++	.flags = AON_RESET| RETAIN_FF_ENABLE,
+ };
+ 
+ static struct gdsc *gpu_cc_lemans_gdscs[] = {
+-- 
+2.31.1
+

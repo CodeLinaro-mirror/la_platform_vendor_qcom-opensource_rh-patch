@@ -1,0 +1,33 @@
+From 3b36d58309bd4946bda483d2d0f9d6e9a8730181 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Tue, 18 Oct 2022 12:09:45 +0530
+Subject: [PATCH 26/65] phy: qcom-qmp: add lemans UFS PHY
+
+Reuse the SM8450 UFS PHY initialization sequence to add support
+for the same found in the QTI LEMANS platform.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: I878e4b21ccc2ed32ac623157637578829718d3b9
+---
+ drivers/phy/qualcomm/phy-qcom-qmp.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/phy/qualcomm/phy-qcom-qmp.c b/drivers/phy/qualcomm/phy-qcom-qmp.c
+index 1a4984806937..97b0aea8ba16 100644
+--- a/drivers/phy/qualcomm/phy-qcom-qmp.c
++++ b/drivers/phy/qualcomm/phy-qcom-qmp.c
+@@ -6482,7 +6482,10 @@ static const struct of_device_id qcom_qmp_phy_of_match_table[] = {
+ 	}, {
+ 		.compatible = "qcom,qcm2290-qmp-usb3-phy",
+ 		.data = &qcm2290_usb3phy_cfg,
+-	},
++	},{
++		.compatible = "qcom,lemans-qmp-ufs-phy",
++		.data = &sm8450_ufsphy_cfg,
++ 	},
+ 	{ },
+ };
+ MODULE_DEVICE_TABLE(of, qcom_qmp_phy_of_match_table);
+-- 
+2.31.1
+

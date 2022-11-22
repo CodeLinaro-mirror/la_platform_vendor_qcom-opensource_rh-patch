@@ -1,0 +1,30 @@
+From 73ecc3c081525ca29227bf6334637e6b331bea37 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Tue, 8 Nov 2022 12:59:54 +0530
+Subject: [PATCH 58/65] soc: qcom: smem: Update max processor count
+
+update the max processor count to get
+gpdsp0 and gpdsp1 partition table information.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: Ibfb3bd82c377455128a4f717860d7dac88fe1a77
+---
+ drivers/soc/qcom/smem.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/soc/qcom/smem.c b/drivers/soc/qcom/smem.c
+index 4f163d62942c..7666b3425b7c 100644
+--- a/drivers/soc/qcom/smem.c
++++ b/drivers/soc/qcom/smem.c
+@@ -85,7 +85,7 @@
+ #define SMEM_GLOBAL_HOST	0xfffe
+ 
+ /* Max number of processors/hosts in a system */
+-#define SMEM_HOST_COUNT		15
++#define SMEM_HOST_COUNT		20
+ 
+ /**
+   * struct smem_proc_comm - proc_comm communication struct (legacy)
+-- 
+2.31.1
+

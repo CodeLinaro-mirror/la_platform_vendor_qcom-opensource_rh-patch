@@ -1,0 +1,54 @@
+From 37a33c2fe3268bff52b50c088a47cff3a3f4f21e Mon Sep 17 00:00:00 2001
+From: Parikshit Pareek <quic_ppareek@quicinc.com>
+Date: Fri, 4 Nov 2022 18:00:05 +0530
+Subject: [PATCH 57/65] arm64: dts: qcom: enable kgsl smmu
+
+Enable the arm smmu for graphics. Also disable the test devices for pcie
+smmu(to be enabled later).
+
+Signed-off-by: Parikshit Pareek <quic_ppareek@quicinc.com>
+Change-Id: I0571fe8626c6df4e75b038a62cee935514d46def
+---
+ arch/arm64/boot/dts/qcom/lemans.dtsi | 7 +++----
+ 1 file changed, 3 insertions(+), 4 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/lemans.dtsi b/arch/arm64/boot/dts/qcom/lemans.dtsi
+index aae4979ca1fd..c311fe924e15 100644
+--- a/arch/arm64/boot/dts/qcom/lemans.dtsi
++++ b/arch/arm64/boot/dts/qcom/lemans.dtsi
+@@ -5,6 +5,7 @@
+ 
+ #include <dt-bindings/clock/qcom,rpmh.h>
+ #include <dt-bindings/clock/qcom,gcc-lemans.h>
++#include <dt-bindings/clock/qcom,gpucc-lemans.h>
+ #include <dt-bindings/interconnect/qcom,lemans.h>
+ #include <dt-bindings/interrupt-controller/arm-gic.h>
+ #include <dt-bindings/mailbox/qcom-ipcc.h>
+@@ -2752,7 +2753,7 @@ pcie_1_tbu: pcie_1_tbu@152fb000 {
+                         qcom,iova-width = <36>;
+                 };
+         };
+-#if 0
++
+ 	kgsl_smmu: kgsl-smmu@3da0000 {
+                 compatible = "qcom,sa8755p-v500", "arm,mmu-500";
+                 reg = <0x3da0000 0x20000>,
+@@ -2768,8 +2769,7 @@ kgsl_smmu: kgsl-smmu@3da0000 {
+                 #tcu-testbus-version = <1>;
+                 ranges;
+                 dma-coherent;
+-                qcom,regulator-names = "vdd";
+-                vdd-supply = <&gpu_cc_cx_gdsc>;
++				power-domains = <&gpucc GPU_CC_CX_GDSC>;
+ 
+                 clocks = <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
+                         <&gcc GCC_GPU_SNOC_DVM_GFX_CLK>,
+@@ -2836,5 +2836,4 @@ gfx_3_tbu: gfx_3_tbu@3ddb000 {
+                         qcom,iova-width = <49>;
+                 };
+         };
+-#endif
+ };
+-- 
+2.31.1
+

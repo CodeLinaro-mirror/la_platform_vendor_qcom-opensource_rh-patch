@@ -1,0 +1,65 @@
+From 3a1b875e7726f56a5fbbeffdcd0705bce5e5bf95 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Tue, 25 Oct 2022 09:47:33 +0530
+Subject: [PATCH 35/65] clk: qcom: add emac gdsc support for lemans
+
+Added emac0 and emac1 gdsc's and their respective dt-bindings.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: I688443dbba04bf166cc4538525cb8ddfc02af42d
+---
+ drivers/clk/qcom/gcc-lemans.c               | 18 ++++++++++++++++++
+ include/dt-bindings/clock/qcom,gcc-lemans.h |  2 ++
+ 2 files changed, 20 insertions(+)
+
+diff --git a/drivers/clk/qcom/gcc-lemans.c b/drivers/clk/qcom/gcc-lemans.c
+index 8f153fe05a5f..83a17565a2bf 100644
+--- a/drivers/clk/qcom/gcc-lemans.c
++++ b/drivers/clk/qcom/gcc-lemans.c
+@@ -4384,6 +4384,22 @@ static struct gdsc usb30_sec_gdsc = {
+ 	.pwrsts = PWRSTS_OFF_ON,
+ };
+ 
++static struct gdsc emac0_gdsc = {
++	.gdscr = 0xB6004,
++	.pd = {
++		.name = "emac0_gdsc",
++	},
++	.pwrsts = PWRSTS_OFF_ON,
++};
++
++static struct gdsc emac1_gdsc = {
++	.gdscr = 0xB4004,
++	.pd = {
++		.name = "emac1_gdsc",
++	},
++	.pwrsts = PWRSTS_OFF_ON,
++};
++
+ static struct clk_regmap *gcc_lemans_clocks[] = {
+ 	[GCC_AGGRE_NOC_QUPV3_AXI_CLK] = &gcc_aggre_noc_qupv3_axi_clk.clkr,
+ 	[GCC_AGGRE_UFS_CARD_AXI_CLK] = &gcc_aggre_ufs_card_axi_clk.clkr,
+@@ -4673,6 +4689,8 @@ static struct gdsc *gcc_lemans_gdscs[] = {
+ 	[USB20_PRIM_GDSC] = &usb20_prim_gdsc,
+ 	[USB30_PRIM_GDSC] = &usb30_prim_gdsc,
+ 	[USB30_SEC_GDSC] = &usb30_sec_gdsc,
++	[EMAC0_GDSC] = &emac0_gdsc,
++	[EMAC1_GDSC] = &emac1_gdsc,
+ };
+ 
+ static const struct clk_rcg_dfs_data gcc_dfs_clocks[] = {
+diff --git a/include/dt-bindings/clock/qcom,gcc-lemans.h b/include/dt-bindings/clock/qcom,gcc-lemans.h
+index 05d90eb47dfd..349a97f75e64 100644
+--- a/include/dt-bindings/clock/qcom,gcc-lemans.h
++++ b/include/dt-bindings/clock/qcom,gcc-lemans.h
+@@ -303,5 +303,7 @@
+ #define USB20_PRIM_GDSC                 4
+ #define USB30_PRIM_GDSC                 5
+ #define USB30_SEC_GDSC                  6
++#define EMAC0_GDSC                      7
++#define EMAC1_GDSC                      8
+ 
+ #endif
+-- 
+2.31.1
+

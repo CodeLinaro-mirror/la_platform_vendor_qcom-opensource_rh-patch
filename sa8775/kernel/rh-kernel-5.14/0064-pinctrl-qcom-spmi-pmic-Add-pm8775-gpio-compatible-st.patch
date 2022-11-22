@@ -1,0 +1,30 @@
+From 2ce8034f1925a6b4107d3889fff4bf6735030285 Mon Sep 17 00:00:00 2001
+From: Veera Vegivada <quic_vvegivad@quicinc.com>
+Date: Wed, 26 Oct 2022 12:48:30 +0530
+Subject: [PATCH 64/65] pinctrl: qcom: spmi-pmic: Add "pm8775-gpio" compatible
+ string
+
+Add "pm8775-gpio" compatible string to add support for PM8775
+gpios.
+
+Change-Id: If440698151f508cefe58bb525993ac0f208d461d
+Signed-off-by: Veera Vegivada <quic_vvegivad@quicinc.com>
+---
+ drivers/pinctrl/qcom/pinctrl-spmi-gpio.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c b/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c
+index fd5fff9adff0..76c80e2e1a0f 100644
+--- a/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c
++++ b/drivers/pinctrl/qcom/pinctrl-spmi-gpio.c
+@@ -1185,6 +1185,7 @@ static const struct of_device_id pmic_gpio_of_match[] = {
+ 	/* pmx55 has 11 GPIOs with holes on 3, 7, 10, 11 */
+ 	{ .compatible = "qcom,pmx55-gpio", .data = (void *) 11 },
+ 	{ .compatible = "qcom,pmx65-gpio", .data = (void *) 16 },
++	{ .compatible = "qcom,pm8775-gpio", .data = (void *) 12 },
+ 	{ },
+ };
+ 
+-- 
+2.31.1
+

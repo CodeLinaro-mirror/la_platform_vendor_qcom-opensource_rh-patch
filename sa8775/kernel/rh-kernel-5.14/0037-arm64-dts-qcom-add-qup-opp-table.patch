@@ -1,0 +1,44 @@
+From e6473106c50c34f54850f3908cefd5949fa735c1 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Tue, 25 Oct 2022 16:25:27 +0530
+Subject: [PATCH 37/65] arm64: dts: qcom: add qup opp table
+
+added qup opp table for setting frequency from client driver.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: Ia1d27768ea1be83217b839cd956d9069dddbb6b4
+---
+ arch/arm64/boot/dts/qcom/lemans.dtsi | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/lemans.dtsi b/arch/arm64/boot/dts/qcom/lemans.dtsi
+index 66eb74a8216a..5434ef11e04c 100644
+--- a/arch/arm64/boot/dts/qcom/lemans.dtsi
++++ b/arch/arm64/boot/dts/qcom/lemans.dtsi
+@@ -197,6 +197,15 @@ core3 {
+ 			};
+ 		};
+ 	};
++
++	qup_opp_table_100mhz: qup-100mhz-opp-table {
++		compatible = "operating-points-v2";
++
++		opp-100000000 {
++			opp-hz = /bits/ 64 <100000000>;
++			required-opps = <&rpmhpd_opp_svs_l1>;
++		};
++	};
+ };
+ 
+ &firmware {
+@@ -1574,6 +1583,7 @@ uart10: serial@a8c000 {
+ 			<&gem_noc MASTER_APPSS_PROC 0 &config_noc SLAVE_QUP_1 0>,
+ 			<&aggre2_noc MASTER_QUP_1 0 &mc_virt SLAVE_EBI1 0>;
+ 			power-domains = <&rpmhpd LEMANS_CX>;
++			operating-points-v2 = <&qup_opp_table_100mhz>;
+ 			pinctrl-names = "default";
+ 			pinctrl-0 = <&qup_uart10_default>;
+ 			status = "ok";
+-- 
+2.31.1
+

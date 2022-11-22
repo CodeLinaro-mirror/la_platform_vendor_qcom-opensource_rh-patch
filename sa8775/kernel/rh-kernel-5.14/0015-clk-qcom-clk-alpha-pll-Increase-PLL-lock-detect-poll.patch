@@ -1,0 +1,33 @@
+From 39e3a7cc96587d51aa3109f87ad16929c4ea944b Mon Sep 17 00:00:00 2001
+From: Taniya Das <tdas@codeaurora.org>
+Date: Mon, 20 Dec 2021 22:13:54 +0530
+Subject: [PATCH 15/65] clk: qcom: clk-alpha-pll: Increase PLL lock detect poll
+ time
+
+PLL poll for lock detection can take more than 100us for certain type
+of Lucid PLLs and also the new PLLs types(Lucid EVO), thus update to 200us.
+
+Signed-off-by: Taniya Das <tdas@codeaurora.org>
+Link: https://lore.kernel.org/r/1640018638-19436-2-git-send-email-tdas@codeaurora.org
+Signed-off-by: Stephen Boyd <sboyd@kernel.org>
+Change-Id: Ic4941f774b71e4848cd7f38e71c5d7e0c13ff902
+---
+ drivers/clk/qcom/clk-alpha-pll.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/clk/qcom/clk-alpha-pll.c b/drivers/clk/qcom/clk-alpha-pll.c
+index 0bbfc4d99c8a..4406cf609aae 100644
+--- a/drivers/clk/qcom/clk-alpha-pll.c
++++ b/drivers/clk/qcom/clk-alpha-pll.c
+@@ -223,7 +223,7 @@ static int wait_for_pll(struct clk_alpha_pll *pll, u32 mask, bool inverse,
+ 	if (ret)
+ 		return ret;
+ 
+-	for (count = 100; count > 0; count--) {
++	for (count = 200; count > 0; count--) {
+ 		ret = regmap_read(pll->clkr.regmap, PLL_MODE(pll), &val);
+ 		if (ret)
+ 			return ret;
+-- 
+2.31.1
+

@@ -1,0 +1,29 @@
+From 93f45241be153b57aa0af9f0b4b09cb6d80d8740 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Wed, 26 Oct 2022 18:14:02 +0530
+Subject: [PATCH 39/65] dt-bindings: phy: qcom,usb-snps-femto-v2: Add lemans
+ compatible
+
+Add compatible for the femto USB PHY found in lemans.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: I2ea49656dadca372f9eb6854f0a1b804ba376e0f
+---
+ .../devicetree/bindings/phy/qcom,usb-snps-femto-v2.yaml          | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/phy/qcom,usb-snps-femto-v2.yaml b/Documentation/devicetree/bindings/phy/qcom,usb-snps-femto-v2.yaml
+index 7a0e6a9854da..8ea3112ac093 100644
+--- a/Documentation/devicetree/bindings/phy/qcom,usb-snps-femto-v2.yaml
++++ b/Documentation/devicetree/bindings/phy/qcom,usb-snps-femto-v2.yaml
+@@ -24,6 +24,7 @@ properties:
+       - qcom,sm8250-usb-hs-phy
+       - qcom,sm8350-usb-hs-phy
+       - qcom,sm8450-usb-hs-phy
++      - qcom,lemans-usb-hs-phy
+       - qcom,usb-snps-femto-v2-phy
+ 
+   reg:
+-- 
+2.31.1
+

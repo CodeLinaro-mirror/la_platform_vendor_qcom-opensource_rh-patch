@@ -1,0 +1,46 @@
+From d1e2685deaacf5b3e0535165e13d81c2ba6d838b Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Tue, 18 Oct 2022 12:51:40 +0530
+Subject: [PATCH 29/65] arm64: dts: lemans: correct vreg's nodes for
+ e-regulator
+
+Added correct node names for e-regulator.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: Ie5b23df4d7e4563aa612cc6ac54f6dd9511b7526
+---
+ arch/arm64/boot/dts/qcom/lemans.dts | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/lemans.dts b/arch/arm64/boot/dts/qcom/lemans.dts
+index 9269fed717fc..eb06b49bf1a2 100644
+--- a/arch/arm64/boot/dts/qcom/lemans.dts
++++ b/arch/arm64/boot/dts/qcom/lemans.dts
+@@ -172,21 +172,21 @@ pmm8775-e-regulators {
+ 		compatible = "qcom,pmm8775-rpmh-regulators";
+ 		qcom,pmic-id = "e";
+ 
+-		vreg_s4e: regulator-vreg-s4 {
++		vreg_s4e: smps4 {
+ 			regulator-name = "vreg_s4e";
+ 			regulator-min-microvolt = <970000>;
+ 			regulator-max-microvolt = <1520000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+-		vreg_s7e: regulator-vreg-s7 {
++		vreg_s7e: smps7 {
+ 			regulator-name = "vreg_s7e";
+ 			regulator-min-microvolt = <1010000>;
+ 			regulator-max-microvolt = <1170000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+-		vreg_s9e: regulator-vreg-s9 {
++		vreg_s9e: smps9 {
+ 			regulator-name = "vreg_s9e";
+ 			regulator-min-microvolt = <300000>;
+ 			regulator-max-microvolt = <570000>;
+-- 
+2.31.1
+

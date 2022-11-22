@@ -1,0 +1,33 @@
+From b53fe0f1e83cd29dc4aeb5e303ba2203b5120c5a Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Tue, 8 Nov 2022 13:08:12 +0530
+Subject: [PATCH 59/65] rh-configs: enable smem and hwspinlock configs
+
+enable configs required to enable smem driver.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: I26ecda72b292b71236bc41fbac8caa1ceb129b63
+---
+ .../custom-overrides/generic/arm/aarch64/CONFIG_HWSPINLOCK_QCOM  | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMEM        | 1 +
+ 2 files changed, 2 insertions(+)
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_HWSPINLOCK_QCOM
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMEM
+
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_HWSPINLOCK_QCOM b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_HWSPINLOCK_QCOM
+new file mode 100644
+index 000000000000..75e8ac74f126
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_HWSPINLOCK_QCOM
+@@ -0,0 +1 @@
++CONFIG_HWSPINLOCK_QCOM=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMEM b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMEM
+new file mode 100644
+index 000000000000..f46712063370
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_SMEM
+@@ -0,0 +1 @@
++CONFIG_QCOM_SMEM=y
+-- 
+2.31.1
+

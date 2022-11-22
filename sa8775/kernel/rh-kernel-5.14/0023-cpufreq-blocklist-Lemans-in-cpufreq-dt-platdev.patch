@@ -1,0 +1,31 @@
+From eaed66023b5f0a407a10b5d465c5eccf0dfbaec3 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Fri, 14 Oct 2022 15:28:47 +0530
+Subject: [PATCH 23/65] cpufreq: blocklist Lemans in cpufreq-dt-platdev
+
+The QTI Lemans platform also uses the
+qcom-cpufreq-hw driver, so add them to the cpufreq-dt-platdev driver's
+blocklist.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Signed-off-by: Patthan, Baji <quic_bpatthan@quicinc.com>
+Change-Id: I3cb8ebbab17e05b92dd8fb51aaa492e24ec1eda9
+---
+ drivers/cpufreq/cpufreq-dt-platdev.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/drivers/cpufreq/cpufreq-dt-platdev.c b/drivers/cpufreq/cpufreq-dt-platdev.c
+index 3be2aa65c01c..3643420af63d 100644
+--- a/drivers/cpufreq/cpufreq-dt-platdev.c
++++ b/drivers/cpufreq/cpufreq-dt-platdev.c
+@@ -142,6 +142,7 @@ static const struct of_device_id blocklist[] __initconst = {
+ 	{ .compatible = "qcom,sc7280", },
+ 	{ .compatible = "qcom,sc8180x", },
+ 	{ .compatible = "qcom,sc8280xp", },
++	{ .compatible = "qcom,lemans", },
+ 	{ .compatible = "qcom,sdm845", },
+ 	{ .compatible = "qcom,sm8150", },
+ 
+-- 
+2.31.1
+

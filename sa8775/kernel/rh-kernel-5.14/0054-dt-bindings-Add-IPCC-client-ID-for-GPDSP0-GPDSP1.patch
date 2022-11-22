@@ -1,0 +1,28 @@
+From 624ed6aab7b1be24e76efb8dddabb6c2c2b78b7c Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Sat, 29 Oct 2022 03:17:41 +0530
+Subject: [PATCH 54/65] dt-bindings: Add IPCC client ID for GPDSP0 & GPDSP1
+
+Add IPCC client ID for GPDSP0 & GPDSP1.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: I3e60d7f82a2e72175634b372cd858d8e45cf4ea9
+---
+ include/dt-bindings/mailbox/qcom-ipcc.h | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/include/dt-bindings/mailbox/qcom-ipcc.h b/include/dt-bindings/mailbox/qcom-ipcc.h
+index fbfa3febc66d..50dc570eb134 100644
+--- a/include/dt-bindings/mailbox/qcom-ipcc.h
++++ b/include/dt-bindings/mailbox/qcom-ipcc.h
+@@ -33,5 +33,7 @@
+ #define IPCC_CLIENT_NSP1		18
+ #define IPCC_CLIENT_TME			23
+ #define IPCC_CLIENT_WPSS		24
++#define IPCC_CLIENT_GPDSP0      31
++#define IPCC_CLIENT_GPDSP1      32
+ 
+ #endif
+-- 
+2.31.1
+

@@ -1,0 +1,108 @@
+From 045d9fe689ed2582e8672c3ea6ac34d3278d9eee Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Sat, 29 Oct 2022 01:12:00 +0530
+Subject: [PATCH 53/65] arm64: dts: qcom: add mmcc nodes
+
+added multimedia clock controllers nodes.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: Ie1e1d0add9bceba7c1d0ff0b3e92a28c2b7808bd
+---
+ arch/arm64/boot/dts/qcom/lemans.dtsi | 81 ++++++++++++++++++++++++++++
+ 1 file changed, 81 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/lemans.dtsi b/arch/arm64/boot/dts/qcom/lemans.dtsi
+index 2dffe561dcf4..d122078286bc 100644
+--- a/arch/arm64/boot/dts/qcom/lemans.dtsi
++++ b/arch/arm64/boot/dts/qcom/lemans.dtsi
+@@ -398,6 +398,87 @@ gcc: clock-controller@100000 {
+ 		power-domains = <&rpmhpd LEMANS_CX>;
+ 	};
+ 
++	camcc: clock-controller@ade0000 {
++		compatible = "qcom,lemans-camcc";
++		reg = <0xade0000 0x20000>;
++		clocks = <&gcc GCC_CAMERA_AHB_CLK>,
++				 <&rpmhcc RPMH_CXO_CLK>,
++				 <&rpmhcc RPMH_CXO_CLK_A>,
++				 <&sleep_clk>;
++		power-domains = <&rpmhpd LEMANS_MMCX>;
++		#clock-cells = <1>;
++		#reset-cells = <1>;
++		#power-domain-cells = <1>;
++	};
++
++	dispcc0: clock-controller@af00000 {
++		compatible = "qcom,lemans-dispcc0";
++		reg = <0xaf00000 0x20000>;
++		clocks = <&gcc GCC_DISP_AHB_CLK>,
++				 <&rpmhcc RPMH_CXO_CLK>,
++				 <&rpmhcc RPMH_CXO_CLK_A>,
++				 <&sleep_clk>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>;
++		power-domains = <&rpmhpd LEMANS_MMCX>;
++		#clock-cells = <1>;
++		#reset-cells = <1>;
++		#power-domain-cells = <1>;
++	};
++
++	dispcc1: clock-controller@22100000 {
++		compatible = "qcom,lemans-dispcc1";
++		reg = <0x22100000 0x20000>;
++		clocks = <&gcc GCC_DISP_AHB_CLK>,
++				 <&rpmhcc RPMH_CXO_CLK>,
++				 <&rpmhcc RPMH_CXO_CLK_A>,
++				 <&sleep_clk>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>;
++		power-domains = <&rpmhpd LEMANS_MMCX>;
++		#clock-cells = <1>;
++		#reset-cells = <1>;
++		#power-domain-cells = <1>;
++	};
++
++	gpucc: clock-controller@3d90000 {
++		compatible = "qcom,lemans-gpucc";
++		reg = <0x3d90000 0xa000>;
++		clocks = <&gcc GCC_GPU_CFG_AHB_CLK>,
++				 <&rpmhcc RPMH_CXO_CLK>,
++				 <&gcc GCC_GPU_GPLL0_CLK_SRC>,
++				 <&gcc GCC_GPU_GPLL0_DIV_CLK_SRC>;
++		power-domains = <&rpmhpd LEMANS_MMCX>;
++		#clock-cells = <1>;
++		#reset-cells = <1>;
++		#power-domain-cells = <1>;
++	};
++
++	videocc: clock-controller@abf0000 {
++		compatible = "qcom,lemans-videocc";
++		reg = <0xabf0000 0x10000>;
++		clocks = <&gcc GCC_VIDEO_AHB_CLK>,
++				 <&rpmhcc RPMH_CXO_CLK>,
++				 <&rpmhcc RPMH_CXO_CLK_A>,
++				 <&sleep_clk>;
++		power-domains = <&rpmhpd LEMANS_MMCX>;
++		#clock-cells = <1>;
++		#reset-cells = <1>;
++		#power-domain-cells = <1>;
++	};
++
+ 	aggre1_noc:interconnect-aggre1-noc {
+ 		compatible = "qcom,lemans-aggre1-noc";
+ 		#interconnect-cells = <2>;
+-- 
+2.31.1
+

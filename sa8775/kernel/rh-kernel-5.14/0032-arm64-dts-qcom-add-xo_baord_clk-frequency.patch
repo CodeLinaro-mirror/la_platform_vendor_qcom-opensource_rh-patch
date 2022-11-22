@@ -1,0 +1,28 @@
+From 9314e92bac3996e4e41e88493697ec12fe83fd8c Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Wed, 19 Oct 2022 14:59:59 +0530
+Subject: [PATCH 32/65] arm64: dts: qcom: add xo_baord_clk frequency
+
+add the xo_baord_clk frequency required for RPMH_CXO_CLK.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: Ic198f0dbdc7c1ba9f83185a99e19c680eb72ac04
+---
+ arch/arm64/boot/dts/qcom/lemans.dts | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/lemans.dts b/arch/arm64/boot/dts/qcom/lemans.dts
+index ba1cab4448ae..0fa732089194 100644
+--- a/arch/arm64/boot/dts/qcom/lemans.dts
++++ b/arch/arm64/boot/dts/qcom/lemans.dts
+@@ -228,3 +228,7 @@ &ufs_mem_phy {
+ 
+ 	status = "okay";
+ };
++
++&xo_board_clk {
++	clock-frequency = <38400000>;
++};
+-- 
+2.31.1
+

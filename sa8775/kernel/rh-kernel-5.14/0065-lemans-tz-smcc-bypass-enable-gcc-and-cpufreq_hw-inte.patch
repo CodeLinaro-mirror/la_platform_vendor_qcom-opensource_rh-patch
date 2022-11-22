@@ -1,0 +1,85 @@
+From f76559441a5eb8e0fd795415553a510105ef45c5 Mon Sep 17 00:00:00 2001
+From: "Patthan, Baji" <quic_bpatthan@quicinc.com>
+Date: Tue, 15 Nov 2022 12:47:07 -0800
+Subject: [PATCH 65/65] lemans :tz:smcc bypass/enable gcc and
+ cpufreq_hw/interconnect driver
+
+Signed-off-by: Patthan, Baji <quic_bpatthan@quicinc.com>
+Change-Id: I314967460644c343c300965401675a96b811507f
+---
+ arch/arm64/boot/dts/qcom/lemans.dtsi | 8 ++++++++
+ arch/arm64/configs/defconfig         | 2 ++
+ drivers/firmware/smccc/smccc.c       | 3 ++-
+ scripts/dtc/dtc.c                    | 3 +--
+ 4 files changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/lemans.dtsi b/arch/arm64/boot/dts/qcom/lemans.dtsi
+index d439333ad4c6..5b4aa30c5ed7 100644
+--- a/arch/arm64/boot/dts/qcom/lemans.dtsi
++++ b/arch/arm64/boot/dts/qcom/lemans.dtsi
+@@ -29,6 +29,14 @@ / {
+ 	chosen { };
+ 
+ 	soc: soc { };
++        qcom_tzlog: tz-log@146AA720 {
++                compatible = "qcom,tz-log";
++                reg = <0x146AA720 0x3000>;
++                qcom,hyplog-enabled;
++                hyplog-address-offset = <0x410>;
++                hyplog-size-offset = <0x414>;
++        };
++
+ 
+ 	firmware: firmware { };
+ 
+diff --git a/arch/arm64/configs/defconfig b/arch/arm64/configs/defconfig
+index f423d08b9a71..072498aefdfa 100644
+--- a/arch/arm64/configs/defconfig
++++ b/arch/arm64/configs/defconfig
+@@ -994,6 +994,7 @@ CONFIG_SM_GCC_8350=y
+ CONFIG_SM_GPUCC_8150=y
+ CONFIG_SM_GPUCC_8250=y
+ CONFIG_SM_DISPCC_8250=y
++CONFIG_SA_GCC_LEMANS=y
+ CONFIG_QCOM_HFPLL=y
+ CONFIG_CLK_GFM_LPASS_SM8250=m
+ CONFIG_CLK_RCAR_USB2_CLOCK_SEL=y
+@@ -1163,6 +1164,7 @@ CONFIG_INTERCONNECT_QCOM_SDM845=y
+ CONFIG_INTERCONNECT_QCOM_SM8150=m
+ CONFIG_INTERCONNECT_QCOM_SM8250=m
+ CONFIG_INTERCONNECT_QCOM_SM8350=m
++CONFIG_INTERCONNECT_QCOM_LEMANS=y
+ CONFIG_EXT2_FS=y
+ CONFIG_EXT3_FS=y
+ CONFIG_EXT4_FS_POSIX_ACL=y
+diff --git a/drivers/firmware/smccc/smccc.c b/drivers/firmware/smccc/smccc.c
+index 9f937b125ab0..9af82f45904a 100644
+--- a/drivers/firmware/smccc/smccc.c
++++ b/drivers/firmware/smccc/smccc.c
+@@ -22,7 +22,8 @@ void __init arm_smccc_version_init(u32 version, enum arm_smccc_conduit conduit)
+ 	smccc_version = version;
+ 	smccc_conduit = conduit;
+ 
+-	smccc_trng_available = smccc_probe_trng();
++	//smccc_trng_available = smccc_probe_trng();
++	smccc_trng_available = false;
+ 	if (IS_ENABLED(CONFIG_ARM64_SVE) &&
+ 	    smccc_version >= ARM_SMCCC_VERSION_1_3)
+ 		smccc_has_sve_hint = true;
+diff --git a/scripts/dtc/dtc.c b/scripts/dtc/dtc.c
+index 838c5df96c00..ecdfb03d6792 100644
+--- a/scripts/dtc/dtc.c
++++ b/scripts/dtc/dtc.c
+@@ -329,8 +329,7 @@ int main(int argc, char *argv[])
+ 	if (auto_label_aliases)
+ 		generate_label_tree(dti, "aliases", false);
+ 
+-	if (generate_symbols)
+-		generate_label_tree(dti, "__symbols__", true);
++	generate_label_tree(dti, "__symbols__", true);
+ 
+ 	if (generate_fixups) {
+ 		generate_fixups_tree(dti, "__fixups__");
+-- 
+2.31.1
+

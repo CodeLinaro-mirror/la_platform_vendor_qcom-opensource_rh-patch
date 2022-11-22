@@ -1,0 +1,296 @@
+From a077abb3f02df679d2ad5b3e141a800527e56835 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Sat, 29 Oct 2022 00:43:12 +0530
+Subject: [PATCH 52/65] clk: qcom: add missing reset maps for clock controllers
+
+Missing reset maps are added for differen clock controllers.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: I2334107e4368c10f46d78efdc52a46b722daf794
+---
+ drivers/clk/qcom/camcc-lemans.c               |  2 +-
+ drivers/clk/qcom/gcc-lemans.c                 | 13 ++-
+ drivers/clk/qcom/gpucc-lemans.c               | 35 +++++++-
+ drivers/clk/qcom/videocc-lemans.c             |  2 +-
+ include/dt-bindings/clock/qcom,gcc-lemans.h   | 82 +++++++++++--------
+ include/dt-bindings/clock/qcom,gpucc-lemans.h | 11 +++
+ 6 files changed, 102 insertions(+), 43 deletions(-)
+
+diff --git a/drivers/clk/qcom/camcc-lemans.c b/drivers/clk/qcom/camcc-lemans.c
+index a11a3bc11a43..9bcb7f786b7b 100644
+--- a/drivers/clk/qcom/camcc-lemans.c
++++ b/drivers/clk/qcom/camcc-lemans.c
+@@ -29,7 +29,7 @@ enum {
+ 	DT_IFACE,
+ 	DT_BI_TCXO,
+ 	DT_BI_TCXO_AO,
+-	DT_SLEEP_CLK
++	DT_SLEEP_CLK,
+ };
+ 
+ enum {
+diff --git a/drivers/clk/qcom/gcc-lemans.c b/drivers/clk/qcom/gcc-lemans.c
+index befd2ecdb5e2..0bb0ef955202 100644
+--- a/drivers/clk/qcom/gcc-lemans.c
++++ b/drivers/clk/qcom/gcc-lemans.c
+@@ -4639,8 +4639,13 @@ static struct clk_regmap *gcc_lemans_clocks[] = {
+ };
+ 
+ static const struct qcom_reset_map gcc_lemans_resets[] = {
++	[GCC_CAMERA_BCR] = { 0x32000 },
++	[GCC_DISPLAY1_BCR] = { 0xc7000 },
++	[GCC_DISPLAY_BCR] = { 0x33000 },
+ 	[GCC_EMAC0_BCR] = { 0xb6000 },
+ 	[GCC_EMAC1_BCR] = { 0xb4000 },
++	[GCC_GPU_BCR] = { 0x7d000 },
++	[GCC_MMSS_BCR] = { 0x17000 },
+ 	[GCC_PCIE_0_BCR] = { 0xa9000 },
+ 	[GCC_PCIE_0_LINK_DOWN_BCR] = { 0xbf000 },
+ 	[GCC_PCIE_0_NOCSR_COM_PHY_BCR] = { 0xbf008 },
+@@ -4651,7 +4656,13 @@ static const struct qcom_reset_map gcc_lemans_resets[] = {
+ 	[GCC_PCIE_1_NOCSR_COM_PHY_BCR] = { 0xae090 },
+ 	[GCC_PCIE_1_PHY_BCR] = { 0xae08c },
+ 	[GCC_PCIE_1_PHY_NOCSR_COM_PHY_BCR] = { 0xae094 },
++	[GCC_PDM_BCR] = { 0x3f000 },
++	[GCC_QUPV3_WRAPPER_0_BCR] = { 0x23000 },
++	[GCC_QUPV3_WRAPPER_1_BCR] = { 0x24000 },
++	[GCC_QUPV3_WRAPPER_2_BCR] = { 0x2a000 },
++	[GCC_QUPV3_WRAPPER_3_BCR] = { 0xc4000 },
+ 	[GCC_SDCC1_BCR] = { 0x20000 },
++	[GCC_TSCSS_BCR] = { 0x21000 },
+ 	[GCC_UFS_CARD_BCR] = { 0x81000 },
+ 	[GCC_UFS_PHY_BCR] = { 0x83000 },
+ 	[GCC_USB20_PRIM_BCR] = { 0x1c000 },
+@@ -4717,7 +4728,7 @@ static const struct regmap_config gcc_lemans_regmap_config = {
+ 	.reg_bits = 32,
+ 	.reg_stride = 4,
+ 	.val_bits = 32,
+-	.max_register = 0xc7018,
++	.max_register = 0x472cffc,
+ 	.fast_io = true,
+ };
+ 
+diff --git a/drivers/clk/qcom/gpucc-lemans.c b/drivers/clk/qcom/gpucc-lemans.c
+index c4b4f3ebd5dc..88333b371436 100644
+--- a/drivers/clk/qcom/gpucc-lemans.c
++++ b/drivers/clk/qcom/gpucc-lemans.c
+@@ -42,7 +42,7 @@ enum {
+ static const struct clk_parent_data parent_data_tcxo = { .index = DT_BI_TCXO };
+ 
+ static const struct pll_vco lucid_evo_vco[] = {
+-	{ 249600000, 2000000000, 0 },
++	{ 249600000, 2020000000, 0 },
+ };
+ 
+ /* 810MHz configuration */
+@@ -287,6 +287,19 @@ static struct clk_branch gpu_cc_ahb_clk = {
+ 	},
+ };
+ 
++static struct clk_branch gpu_cc_cb_clk = {
++	.halt_reg = 0x93a4,
++	.halt_check = BRANCH_HALT,
++	.clkr = {
++		.enable_reg = 0x93a4,
++		.enable_mask = BIT(0),
++		.hw.init = &(const struct clk_init_data){
++			.name = "gpu_cc_cb_clk",
++			.ops = &clk_branch2_ops,
++		},
++	},
++};
++
+ static struct clk_branch gpu_cc_crc_ahb_clk = {
+ 	.halt_reg = 0x9120,
+ 	.halt_check = BRANCH_HALT_VOTED,
+@@ -485,6 +498,7 @@ static struct clk_branch gpu_cc_sleep_clk = {
+ 
+ static struct clk_regmap *gpu_cc_lemans_clocks[] = {
+ 	[GPU_CC_AHB_CLK] = &gpu_cc_ahb_clk.clkr,
++	[GPU_CC_CB_CLK] = &gpu_cc_cb_clk.clkr,
+ 	[GPU_CC_CRC_AHB_CLK] = &gpu_cc_crc_ahb_clk.clkr,
+ 	[GPU_CC_CX_FF_CLK] = &gpu_cc_cx_ff_clk.clkr,
+ 	[GPU_CC_CX_GMU_CLK] = &gpu_cc_cx_gmu_clk.clkr,
+@@ -510,7 +524,7 @@ static struct clk_regmap *gpu_cc_lemans_clocks[] = {
+ 
+ static struct gdsc cx_gdsc = {
+ 	.gdscr = 0x9108,
+-	//.gds_hw_ctrl = 0x1540, //?
++	.gds_hw_ctrl = 0x953c,
+ 	.pd = {
+ 		.name = "cx_gdsc",
+ 	},
+@@ -520,13 +534,12 @@ static struct gdsc cx_gdsc = {
+ 
+ static struct gdsc gx_gdsc = {
+ 	.gdscr = 0x905c,
+-	//.clamp_io_ctrl = 0x1508, //?
+ 	.pd = {
+ 		.name = "gx_gdsc",
+ 		.power_on = gdsc_gx_do_nothing_enable,
+ 	},
+ 	.pwrsts = PWRSTS_OFF_ON,
+-	.flags = CLAMP_IO | RETAIN_FF_ENABLE,
++	.flags = RETAIN_FF_ENABLE,
+ };
+ 
+ static struct gdsc *gpu_cc_lemans_gdscs[] = {
+@@ -534,6 +547,18 @@ static struct gdsc *gpu_cc_lemans_gdscs[] = {
+ 	[GPU_CC_GX_GDSC] = &gx_gdsc,
+ };
+ 
++static const struct qcom_reset_map gpu_cc_lemans_resets[] = {
++	[GPUCC_GPU_CC_ACD_BCR] = { 0x9358 },
++	[GPUCC_GPU_CC_CB_BCR] = { 0x93a0 },
++	[GPUCC_GPU_CC_CX_BCR] = { 0x9104 },
++	[GPUCC_GPU_CC_FAST_HUB_BCR] = { 0x93e4 },
++	[GPUCC_GPU_CC_FF_BCR] = { 0x9470 },
++	[GPUCC_GPU_CC_GFX3D_AON_BCR] = { 0x9198 },
++	[GPUCC_GPU_CC_GMU_BCR] = { 0x9314 },
++	[GPUCC_GPU_CC_GX_BCR] = { 0x9058 },
++	[GPUCC_GPU_CC_XO_BCR] = { 0x9000 },
++};
++
+ static const struct regmap_config gpu_cc_lemans_regmap_config = {
+ 	.reg_bits = 32,
+ 	.reg_stride = 4,
+@@ -546,6 +571,8 @@ static const struct qcom_cc_desc gpu_cc_lemans_desc = {
+ 	.config = &gpu_cc_lemans_regmap_config,
+ 	.clks = gpu_cc_lemans_clocks,
+ 	.num_clks = ARRAY_SIZE(gpu_cc_lemans_clocks),
++	.resets = gpu_cc_lemans_resets,
++	.num_resets = ARRAY_SIZE(gpu_cc_lemans_resets),
+ 	.gdscs = gpu_cc_lemans_gdscs,
+ 	.num_gdscs = ARRAY_SIZE(gpu_cc_lemans_gdscs),
+ };
+diff --git a/drivers/clk/qcom/videocc-lemans.c b/drivers/clk/qcom/videocc-lemans.c
+index 6dfe34022ad3..383c32523aae 100644
+--- a/drivers/clk/qcom/videocc-lemans.c
++++ b/drivers/clk/qcom/videocc-lemans.c
+@@ -29,7 +29,7 @@ enum {
+ 	DT_IFACE,
+ 	DT_BI_TCXO,
+ 	DT_BI_TCXO_AO,
+-	DT_SLEEP_CLK
++	DT_SLEEP_CLK,
+ };
+ 
+ enum {
+diff --git a/include/dt-bindings/clock/qcom,gcc-lemans.h b/include/dt-bindings/clock/qcom,gcc-lemans.h
+index 349a97f75e64..3a5fec71cd3b 100644
+--- a/include/dt-bindings/clock/qcom,gcc-lemans.h
++++ b/include/dt-bindings/clock/qcom,gcc-lemans.h
+@@ -258,42 +258,52 @@
+ #define GCC_UFS_PHY_UNIPRO_CORE_HW_CTL_CLK		248
+ 
+ /* GCC resets */
+-#define GCC_EMAC0_BCR					0
+-#define GCC_EMAC1_BCR					1
+-#define GCC_PCIE_0_BCR					2
+-#define GCC_PCIE_0_LINK_DOWN_BCR			3
+-#define GCC_PCIE_0_NOCSR_COM_PHY_BCR			4
+-#define GCC_PCIE_0_PHY_BCR				5
+-#define GCC_PCIE_0_PHY_NOCSR_COM_PHY_BCR		6
+-#define GCC_PCIE_1_BCR					7
+-#define GCC_PCIE_1_LINK_DOWN_BCR			8
+-#define GCC_PCIE_1_NOCSR_COM_PHY_BCR			9
+-#define GCC_PCIE_1_PHY_BCR				10
+-#define GCC_PCIE_1_PHY_NOCSR_COM_PHY_BCR		11
+-#define GCC_PCIE_RSCC_BCR				12
+-#define GCC_SDCC1_BCR					13
+-#define GCC_UFS_CARD_BCR				14
+-#define GCC_UFS_PHY_BCR					15
+-#define GCC_USB20_PRIM_BCR				16
+-#define GCC_USB2_PHY_PRIM_BCR				17
+-#define GCC_USB2_PHY_SEC_BCR				18
+-#define GCC_USB30_PRIM_BCR				19
+-#define GCC_USB30_SEC_BCR				20
+-#define GCC_USB3_DP_PHY_PRIM_BCR			21
+-#define GCC_USB3_DP_PHY_SEC_BCR				22
+-#define GCC_USB3_PHY_PRIM_BCR				23
+-#define GCC_USB3_PHY_SEC_BCR				24
+-#define GCC_USB3_PHY_TERT_BCR				25
+-#define GCC_USB3_UNIPHY_MP0_BCR				26
+-#define GCC_USB3_UNIPHY_MP1_BCR				27
+-#define GCC_USB3PHY_PHY_PRIM_BCR			28
+-#define GCC_USB3PHY_PHY_SEC_BCR				29
+-#define GCC_USB3UNIPHY_PHY_MP0_BCR			30
+-#define GCC_USB3UNIPHY_PHY_MP1_BCR			31
+-#define GCC_USB_PHY_CFG_AHB2PHY_BCR			32
+-#define GCC_VIDEO_BCR					33
+-#define GCC_VIDEO_AXI0_CLK_ARES				34
+-#define GCC_VIDEO_AXI1_CLK_ARES				35
++#define GCC_CAMERA_BCR						0
++#define GCC_DISPLAY1_BCR					1
++#define GCC_DISPLAY_BCR						2
++#define GCC_EMAC0_BCR						3
++#define GCC_EMAC1_BCR						4
++#define GCC_GPU_BCR						5
++#define GCC_MMSS_BCR						6
++#define GCC_PCIE_0_BCR						7
++#define GCC_PCIE_0_LINK_DOWN_BCR				8
++#define GCC_PCIE_0_NOCSR_COM_PHY_BCR				9
++#define GCC_PCIE_0_PHY_BCR					10
++#define GCC_PCIE_0_PHY_NOCSR_COM_PHY_BCR			11
++#define GCC_PCIE_1_BCR						12
++#define GCC_PCIE_1_LINK_DOWN_BCR				13
++#define GCC_PCIE_1_NOCSR_COM_PHY_BCR				14
++#define GCC_PCIE_1_PHY_BCR					15
++#define GCC_PCIE_1_PHY_NOCSR_COM_PHY_BCR			16
++#define GCC_PDM_BCR						17
++#define GCC_QUPV3_WRAPPER_0_BCR					18
++#define GCC_QUPV3_WRAPPER_1_BCR					19
++#define GCC_QUPV3_WRAPPER_2_BCR					20
++#define GCC_QUPV3_WRAPPER_3_BCR					21
++#define GCC_SDCC1_BCR						22
++#define GCC_TSCSS_BCR						23
++#define GCC_UFS_CARD_BCR					24
++#define GCC_UFS_PHY_BCR						25
++#define GCC_USB20_PRIM_BCR					26
++#define GCC_USB2_PHY_PRIM_BCR					27
++#define GCC_USB2_PHY_SEC_BCR					28
++#define GCC_USB30_PRIM_BCR					29
++#define GCC_USB30_SEC_BCR					30
++#define GCC_USB3_DP_PHY_PRIM_BCR				31
++#define GCC_USB3_DP_PHY_SEC_BCR					32
++#define GCC_USB3_PHY_PRIM_BCR					33
++#define GCC_USB3_PHY_SEC_BCR					34
++#define GCC_USB3_PHY_TERT_BCR					35
++#define GCC_USB3_UNIPHY_MP0_BCR					36
++#define GCC_USB3_UNIPHY_MP1_BCR					37
++#define GCC_USB3PHY_PHY_PRIM_BCR				38
++#define GCC_USB3PHY_PHY_SEC_BCR					39
++#define GCC_USB3UNIPHY_PHY_MP0_BCR				40
++#define GCC_USB3UNIPHY_PHY_MP1_BCR				41
++#define GCC_USB_PHY_CFG_AHB2PHY_BCR				42
++#define GCC_VIDEO_BCR						43
++#define GCC_VIDEO_AXI0_CLK_ARES					44
++#define GCC_VIDEO_AXI1_CLK_ARES					45
+ 
+ /* GCC GDSCs */
+ #define PCIE_0_GDSC                     0
+diff --git a/include/dt-bindings/clock/qcom,gpucc-lemans.h b/include/dt-bindings/clock/qcom,gpucc-lemans.h
+index 32e3017290a0..f3263ce270c1 100644
+--- a/include/dt-bindings/clock/qcom,gpucc-lemans.h
++++ b/include/dt-bindings/clock/qcom,gpucc-lemans.h
+@@ -31,6 +31,17 @@
+ #define GPU_CC_SLEEP_CLK					21
+ #define GPU_CC_XO_CLK_SRC					22
+ 
++/* GPU_CC resets */
++#define GPUCC_GPU_CC_ACD_BCR					0
++#define GPUCC_GPU_CC_CB_BCR					1
++#define GPUCC_GPU_CC_CX_BCR					2
++#define GPUCC_GPU_CC_FAST_HUB_BCR				3
++#define GPUCC_GPU_CC_FF_BCR					4
++#define GPUCC_GPU_CC_GFX3D_AON_BCR				5
++#define GPUCC_GPU_CC_GMU_BCR					6
++#define GPUCC_GPU_CC_GX_BCR					7
++#define GPUCC_GPU_CC_XO_BCR					8
++
+ /* GPU_CC power domains */
+ #define GPU_CC_CX_GDSC				0
+ #define GPU_CC_GX_GDSC				1
+-- 
+2.31.1
+

@@ -1,0 +1,63 @@
+From ec40a00503e0f041b66ad8a5c04dfc5c14cc5f82 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Tue, 8 Nov 2022 14:35:04 +0530
+Subject: [PATCH 60/65] clk: qcom: lemans: differentiate names of mdss gdsc's
+
+give different names to core and core_int2 gds's for
+dispcc0 and dispcc1 so that they have different
+debugfs entries.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: I10b258999394d7e991703ed72bcfea9d9182b770
+---
+ drivers/clk/qcom/dispcc0-lemans.c | 4 ++--
+ drivers/clk/qcom/dispcc1-lemans.c | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/clk/qcom/dispcc0-lemans.c b/drivers/clk/qcom/dispcc0-lemans.c
+index ad384936217b..859c543b8b8b 100644
+--- a/drivers/clk/qcom/dispcc0-lemans.c
++++ b/drivers/clk/qcom/dispcc0-lemans.c
+@@ -1297,7 +1297,7 @@ static struct clk_branch mdss_0_disp_cc_sleep_clk = {
+ static struct gdsc mdss_core_gdsc = {
+ 	.gdscr = 0x9000,
+ 	.pd = {
+-		.name = "mdss_core_gdsc",
++		.name = "mdss0_core_gdsc",
+ 	},
+ 	.pwrsts = PWRSTS_OFF_ON,
+ 	.flags = RETAIN_FF_ENABLE | ALWAYS_ON,
+@@ -1306,7 +1306,7 @@ static struct gdsc mdss_core_gdsc = {
+ static struct gdsc mdss_core_int2_gdsc = {
+ 	.gdscr = 0xd000,
+ 	.pd = {
+-		.name = "mdss_core_int2_gdsc",
++		.name = "mdss0_core_int2_gdsc",
+ 	},
+ 	.pwrsts = PWRSTS_OFF_ON,
+ 	.flags = RETAIN_FF_ENABLE | ALWAYS_ON,
+diff --git a/drivers/clk/qcom/dispcc1-lemans.c b/drivers/clk/qcom/dispcc1-lemans.c
+index c86dad94d265..a701a02a1024 100644
+--- a/drivers/clk/qcom/dispcc1-lemans.c
++++ b/drivers/clk/qcom/dispcc1-lemans.c
+@@ -1297,7 +1297,7 @@ static struct clk_branch mdss_1_disp_cc_sleep_clk = {
+ static struct gdsc mdss_core_gdsc = {
+ 	.gdscr = 0x9000,
+ 	.pd = {
+-		.name = "mdss_core_gdsc",
++		.name = "mdss1_core_gdsc",
+ 	},
+ 	.pwrsts = PWRSTS_OFF_ON,
+ 	.flags = RETAIN_FF_ENABLE | ALWAYS_ON,
+@@ -1306,7 +1306,7 @@ static struct gdsc mdss_core_gdsc = {
+ static struct gdsc mdss_core_int2_gdsc = {
+ 	.gdscr = 0xd000,
+ 	.pd = {
+-		.name = "mdss_core_int2_gdsc",
++		.name = "mdss1_core_int2_gdsc",
+ 	},
+ 	.pwrsts = PWRSTS_OFF_ON,
+ 	.flags = RETAIN_FF_ENABLE | ALWAYS_ON,
+-- 
+2.31.1
+

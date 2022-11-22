@@ -1,0 +1,29 @@
+From 26eb725885cbc39725020b208142796f17cc96b2 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Wed, 26 Oct 2022 18:17:09 +0530
+Subject: [PATCH 40/65] dt-bindings: phy: qcom,qmp: Add compatible for lemans
+ USB3 UNI phy
+
+Lemans has 5nm USB3 UNI phys, added compatible for the same.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: Iaad180073e9868f3450fe8b058345a1336b3dd99
+---
+ Documentation/devicetree/bindings/phy/qcom,qmp-phy.yaml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/Documentation/devicetree/bindings/phy/qcom,qmp-phy.yaml b/Documentation/devicetree/bindings/phy/qcom,qmp-phy.yaml
+index 4a91e076d5d7..d654e77257c6 100644
+--- a/Documentation/devicetree/bindings/phy/qcom,qmp-phy.yaml
++++ b/Documentation/devicetree/bindings/phy/qcom,qmp-phy.yaml
+@@ -34,6 +34,7 @@ properties:
+       - qcom,sc8180x-qmp-usb3-phy
+       - qcom,sc8280xp-qmp-ufs-phy
+       - qcom,sc8280xp-qmp-usb3-uni-phy
++      - qcom,lemans-qmp-usb3-uni-phy
+       - qcom,sdm845-qhp-pcie-phy
+       - qcom,sdm845-qmp-pcie-phy
+       - qcom,sdm845-qmp-ufs-phy
+-- 
+2.31.1
+

@@ -1,0 +1,209 @@
+From 1edd78c428a2590f75008da1c41ec12f67d8b212 Mon Sep 17 00:00:00 2001
+From: Prasad Sodagudi <quic_psodagud@quicinc.com>
+Date: Thu, 6 Oct 2022 08:56:00 -0700
+Subject: [PATCH 05/65] WIP: Serial console enable
+
+This is working progress changes for serial console enable.
+Both coretech and Baseport team should work together and split
+changes for merging.
+
+Signed-off-by: Prasad Sodagudi <quic_psodagud@quicinc.com>
+Change-Id: I3aed83c9520e93fbf158da47ac835f0e6aa3a757
+---
+ arch/arm64/boot/dts/qcom/lemans-pinctrl.dtsi |  4 +++
+ arch/arm64/boot/dts/qcom/lemans.dtsi         | 28 +++++++++++++++++---
+ drivers/soc/qcom/qcom-geni-se.c              | 11 +++++---
+ drivers/tty/serial/qcom_geni_serial.c        | 10 ++++---
+ 4 files changed, 42 insertions(+), 11 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/lemans-pinctrl.dtsi b/arch/arm64/boot/dts/qcom/lemans-pinctrl.dtsi
+index 45eedde68215..f86ad70eac80 100644
+--- a/arch/arm64/boot/dts/qcom/lemans-pinctrl.dtsi
++++ b/arch/arm64/boot/dts/qcom/lemans-pinctrl.dtsi
+@@ -4,4 +4,8 @@
+  */
+ 
+ &tlmm {
++	qupv3_se10_2uart_default: qupv3_se10_2uart_default {
++		pins = "gpio46", "gpio47";
++		function = "qup1_se3";
++	};
+ };
+diff --git a/arch/arm64/boot/dts/qcom/lemans.dtsi b/arch/arm64/boot/dts/qcom/lemans.dtsi
+index 4bfce7746de4..b5b0c089fc68 100644
+--- a/arch/arm64/boot/dts/qcom/lemans.dtsi
++++ b/arch/arm64/boot/dts/qcom/lemans.dtsi
+@@ -9,7 +9,7 @@
+ / {
+ 	model = "Qualcomm Technologies, Inc. Lemans";
+ 	compatible = "qcom,lemans";
+-	qcom,msm-id = <532 0x10000>;
++	qcom,msm-id = <532 0x10000>, <533 0x10000>;
+ 	interrupt-parent = <&intc>;
+ 
+ 	#address-cells = <2>;
+@@ -18,9 +18,13 @@ / {
+ 
+ 	reserved_memory: reserved-memory { };
+ 
+-	chosen: chosen { };
++	aliases {
++		serial0 = &uart2;
++	};
+ 
+-	aliases { };
++	chosen: chosen {
++		stdout-path = "serial0:115200n8";
++	};
+ 
+ 	soc: soc { };
+ 
+@@ -488,11 +492,27 @@ tlmm: pinctrl@f000000 {
+ 		gpio-ranges = <&tlmm 0 0 149>;
+ 	};
+ 
+-	watchdog@17c10000 {
++	qcom-wdt@17c10000 {
+ 		compatible = "qcom,kpss-wdt";
+ 		reg = <0x17c10000 0x1000>;
+ 		clocks = <&sleep_clk>;
+ 		interrupts = <GIC_SPI 0 IRQ_TYPE_LEVEL_HIGH>;
+ 	};
++
++	qupv3_id_1: geniqup@ac0000 {
++		compatible = "qcom,geni-se-qup";
++		reg = <0xac0000 0x6000>;
++		ranges;
++
++		uart2: serial@a8c000 {
++			compatible = "qcom,geni-debug-uart";
++			reg = <0xa8c000 0x4000>;
++			pinctrl-names = "default";
++			pinctrl-0 = <&qupv3_se10_2uart_default>;
++			interrupts = <GIC_SPI 356 IRQ_TYPE_LEVEL_HIGH>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++		};
++	};
+ };
+ #include "lemans-pinctrl.dtsi"
+diff --git a/drivers/soc/qcom/qcom-geni-se.c b/drivers/soc/qcom/qcom-geni-se.c
+index a0ceeede450f..ea686f3e34ff 100644
+--- a/drivers/soc/qcom/qcom-geni-se.c
++++ b/drivers/soc/qcom/qcom-geni-se.c
+@@ -493,11 +493,13 @@ EXPORT_SYMBOL(geni_se_config_packing);
+ 
+ static void geni_se_clks_off(struct geni_se *se)
+ {
++#if 0
+ 	struct geni_wrapper *wrapper = se->wrapper;
+ 
+ 	clk_disable_unprepare(se->clk);
+ 	clk_bulk_disable_unprepare(ARRAY_SIZE(wrapper->ahb_clks),
+ 						wrapper->ahb_clks);
++#endif
+ }
+ 
+ /**
+@@ -525,7 +527,8 @@ EXPORT_SYMBOL(geni_se_resources_off);
+ 
+ static int geni_se_clks_on(struct geni_se *se)
+ {
+-	int ret;
++	int ret = 0;
++#if 0
+ 	struct geni_wrapper *wrapper = se->wrapper;
+ 
+ 	ret = clk_bulk_prepare_enable(ARRAY_SIZE(wrapper->ahb_clks),
+@@ -537,6 +540,7 @@ static int geni_se_clks_on(struct geni_se *se)
+ 	if (ret)
+ 		clk_bulk_disable_unprepare(ARRAY_SIZE(wrapper->ahb_clks),
+ 							wrapper->ahb_clks);
++#endif
+ 	return ret;
+ }
+ 
+@@ -875,7 +879,7 @@ static int geni_se_probe(struct platform_device *pdev)
+ {
+ 	struct device *dev = &pdev->dev;
+ 	struct geni_wrapper *wrapper;
+-	int ret;
++//	int ret;
+ 
+ 	wrapper = devm_kzalloc(dev, sizeof(*wrapper), GFP_KERNEL);
+ 	if (!wrapper)
+@@ -885,7 +889,7 @@ static int geni_se_probe(struct platform_device *pdev)
+ 	wrapper->base = devm_platform_ioremap_resource(pdev, 0);
+ 	if (IS_ERR(wrapper->base))
+ 		return PTR_ERR(wrapper->base);
+-
++#if 0
+ 	if (!has_acpi_companion(&pdev->dev)) {
+ 		wrapper->ahb_clks[0].id = "m-ahb";
+ 		wrapper->ahb_clks[1].id = "s-ahb";
+@@ -895,6 +899,7 @@ static int geni_se_probe(struct platform_device *pdev)
+ 			return ret;
+ 		}
+ 	}
++#endif
+ 
+ 	dev_set_drvdata(dev, wrapper);
+ 	dev_dbg(dev, "GENI SE Driver probed\n");
+diff --git a/drivers/tty/serial/qcom_geni_serial.c b/drivers/tty/serial/qcom_geni_serial.c
+index aedc38893e6c..ec23f536c24f 100644
+--- a/drivers/tty/serial/qcom_geni_serial.c
++++ b/drivers/tty/serial/qcom_geni_serial.c
+@@ -1359,12 +1359,14 @@ static int qcom_geni_serial_probe(struct platform_device *pdev)
+ 	uport->dev = &pdev->dev;
+ 	port->se.dev = &pdev->dev;
+ 	port->se.wrapper = dev_get_drvdata(pdev->dev.parent);
++#if 0
+ 	port->se.clk = devm_clk_get(&pdev->dev, "se");
+ 	if (IS_ERR(port->se.clk)) {
+ 		ret = PTR_ERR(port->se.clk);
+ 		dev_err(&pdev->dev, "Err getting SE Core clk %d\n", ret);
+ 		return ret;
+ 	}
++#endif
+ 
+ 	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
+ 	if (!res)
+@@ -1381,7 +1383,7 @@ static int qcom_geni_serial_probe(struct platform_device *pdev)
+ 		if (!port->rx_fifo)
+ 			return -ENOMEM;
+ 	}
+-
++#if 0
+ 	ret = geni_icc_get(&port->se, NULL);
+ 	if (ret)
+ 		return ret;
+@@ -1392,7 +1394,7 @@ static int qcom_geni_serial_probe(struct platform_device *pdev)
+ 	ret = geni_icc_set_bw(&port->se);
+ 	if (ret)
+ 		return ret;
+-
++#endif
+ 	port->name = devm_kasprintf(uport->dev, GFP_KERNEL,
+ 			"qcom_geni_serial_%s%d",
+ 			uart_console(uport) ? "console" : "uart", uport->line);
+@@ -1413,7 +1415,7 @@ static int qcom_geni_serial_probe(struct platform_device *pdev)
+ 
+ 	if (of_property_read_bool(pdev->dev.of_node, "cts-rts-swap"))
+ 		port->cts_rts_swap = true;
+-
++#if 0
+ 	ret = devm_pm_opp_set_clkname(&pdev->dev, "se");
+ 	if (ret)
+ 		return ret;
+@@ -1423,7 +1425,7 @@ static int qcom_geni_serial_probe(struct platform_device *pdev)
+ 		dev_err(&pdev->dev, "invalid OPP table in device tree\n");
+ 		return ret;
+ 	}
+-
++#endif
+ 	port->private_data.drv = drv;
+ 	uport->private_data = &port->private_data;
+ 	platform_set_drvdata(pdev, port);
+-- 
+2.31.1
+

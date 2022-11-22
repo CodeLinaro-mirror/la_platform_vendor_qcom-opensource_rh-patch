@@ -1,0 +1,281 @@
+From ccfe0ef2733b64e4cededfb50d7fe5b084858c30 Mon Sep 17 00:00:00 2001
+From: Vladimir Zapolskiy <vladimir.zapolskiy@linaro.org>
+Date: Fri, 1 Jul 2022 09:27:29 +0300
+Subject: [PATCH 18/65] clk: qcom: clk-alpha-pll: add Lucid EVO PLL
+ configuration interfaces
+
+Add controls for Lucid EVO PLL configuration and export control functions
+to clock controller drivers, the PLL is used by Qualcomm SM8450 camera
+and display clock controllers.
+
+Reviewed-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Vladimir Zapolskiy <vladimir.zapolskiy@linaro.org>
+Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Link: https://lore.kernel.org/r/20220701062729.2757893-1-vladimir.zapolskiy@linaro.org
+Change-Id: Iadc479af370a620a1908c9c5a74d8d9260b995bd
+---
+ arch/arm64/boot/dts/qcom/lemans.dtsi | 52 ++++++++++++++++++++++
+ drivers/clk/qcom/clk-alpha-pll.c     | 64 ++++++++++++++++++++++++++++
+ drivers/clk/qcom/clk-alpha-pll.h     |  5 ++-
+ 3 files changed, 120 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/lemans.dtsi b/arch/arm64/boot/dts/qcom/lemans.dtsi
+index 57e16ee144e7..53602677ef66 100644
+--- a/arch/arm64/boot/dts/qcom/lemans.dtsi
++++ b/arch/arm64/boot/dts/qcom/lemans.dtsi
+@@ -3,6 +3,8 @@
+  * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
+  */
+ 
++#include <dt-bindings/clock/qcom,rpmh.h>
++#include <dt-bindings/clock/qcom,gcc-lemans.h>
+ #include <dt-bindings/interrupt-controller/arm-gic.h>
+ #include <dt-bindings/soc/qcom,rpmh-rsc.h>
+ #include <dt-bindings/power/qcom-rpmpd.h>
+@@ -53,6 +55,7 @@ CPU0: cpu@0 {
+ 			compatible = "qcom,kryo";
+ 			reg = <0x0 0x0>;
+ 			enable-method = "psci";
++			qcom,freq-domain = <&cpufreq_hw 0>;
+ 			next-level-cache = <&L2_0>;
+ 			L2_0: l2-cache {
+ 			      compatible = "cache";
+@@ -69,6 +72,7 @@ CPU1: cpu@100 {
+ 			reg = <0x0 0x100>;
+ 			enable-method = "psci";
+ 			cpu-release-addr = <0x0 0x90000000>;
++			qcom,freq-domain = <&cpufreq_hw 0>;
+ 			next-level-cache = <&L2_1>;
+ 			L2_1: l2-cache {
+ 			      compatible = "cache";
+@@ -81,6 +85,7 @@ CPU2: cpu@200 {
+ 			compatible = "qcom,kryo";
+ 			reg = <0x0 0x200>;
+ 			enable-method = "psci";
++			qcom,freq-domain = <&cpufreq_hw 0>;
+ 			next-level-cache = <&L2_2>;
+ 			L2_2: l2-cache {
+ 			      compatible = "cache";
+@@ -93,6 +98,7 @@ CPU3: cpu@300 {
+ 			compatible = "qcom,kryo";
+ 			reg = <0x0 0x300>;
+ 			enable-method = "psci";
++			qcom,freq-domain = <&cpufreq_hw 0>;
+ 			next-level-cache = <&L2_3>;
+ 			L2_3: l2-cache {
+ 			      compatible = "cache";
+@@ -105,6 +111,7 @@ CPU4: cpu@10000 {
+ 			compatible = "qcom,kryo";
+ 			reg = <0x0 0x10000>;
+ 			enable-method = "psci";
++			qcom,freq-domain = <&cpufreq_hw 1>;
+ 			next-level-cache = <&L2_4>;
+ 			L2_4: l2-cache {
+ 			      compatible = "cache";
+@@ -121,6 +128,7 @@ CPU5: cpu@10100 {
+ 			compatible = "qcom,kryo";
+ 			reg = <0x0 0x10100>;
+ 			enable-method = "psci";
++			qcom,freq-domain = <&cpufreq_hw 1>;
+ 			next-level-cache = <&L2_5>;
+ 			L2_5: l2-cache {
+ 			      compatible = "cache";
+@@ -133,6 +141,7 @@ CPU6: cpu@10200 {
+ 			compatible = "qcom,kryo";
+ 			reg = <0x0 0x10200>;
+ 			enable-method = "psci";
++			qcom,freq-domain = <&cpufreq_hw 1>;
+ 			next-level-cache = <&L2_6>;
+ 			L2_6: l2-cache {
+ 			      compatible = "cache";
+@@ -145,6 +154,7 @@ CPU7: cpu@10300 {
+ 			compatible = "qcom,kryo";
+ 			reg = <0x0 0x10300>;
+ 			enable-method = "psci";
++			qcom,freq-domain = <&cpufreq_hw 1>;
+ 			next-level-cache = <&L2_7>;
+ 			L2_7: l2-cache {
+ 			      compatible = "cache";
+@@ -358,6 +368,30 @@ &soc {
+ 	ranges = <0 0 0 0xffffffff>;
+ 	compatible = "simple-bus";
+ 
++	gcc: clock-controller@100000 {
++		compatible = "qcom,lemans-gcc";
++		reg = <0x100000 0xc7018>;
++		#clock-cells = <1>;
++		#reset-cells = <1>;
++		#power-domain-cells = <1>;
++		clocks = <&rpmhcc RPMH_CXO_CLK>,
++				 <&sleep_clk>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>,
++				 <0>;
++		power-domains = <&rpmhpd LEMANS_CX>;
++	};
++
+ 	psci {
+ 		compatible = "arm,psci-1.0";
+ 		method = "smc";
+@@ -413,6 +447,13 @@ apps_rsc: rsc@18200000 {
+ 			<WAKE_TCS 3>, <CONTROL_TCS   0>;
+ 		label = "apps_rsc";
+ 
++		rpmhcc: clock-controller {
++			compatible = "qcom,lemans-rpmh-clk";
++			#clock-cells = <1>;
++			clock-names = "xo";
++			clocks = <&xo_board_clk>;
++		};
++
+ 		rpmhpd: power-controller {
+ 			compatible = "qcom,lemans-rpmhpd";
+ 			#power-domain-cells = <1>;
+@@ -532,6 +573,17 @@ frame@17c2d000 {
+ 		};
+ 	};
+ 
++	cpufreq_hw: cpufreq@18591000 {
++		compatible = "qcom,lemans-cpufreq-epss", "qcom,cpufreq-epss";
++		reg = <0x18591000 0x1000>, <0x18593000 0x1000>;
++		reg-names = "freq-domain0", "freq-domain1";
++
++		clocks = <&rpmhcc RPMH_CXO_CLK>, <&gcc GCC_GPLL0>;
++		clock-names = "xo", "alternate";
++
++		#freq-domain-cells = <1>;
++	};
++
+ 	tlmm: pinctrl@f000000 {
+ 		compatible = "qcom,lemans-pinctrl";
+ 		reg = <0xf000000 0x1000000>;
+diff --git a/drivers/clk/qcom/clk-alpha-pll.c b/drivers/clk/qcom/clk-alpha-pll.c
+index 47879ee5a677..cdb1035ae3ed 100644
+--- a/drivers/clk/qcom/clk-alpha-pll.c
++++ b/drivers/clk/qcom/clk-alpha-pll.c
+@@ -191,8 +191,10 @@ EXPORT_SYMBOL_GPL(clk_alpha_pll_regs);
+ #define LUCID_5LPE_ENABLE_VOTE_RUN	BIT(21)
+ 
+ /* LUCID EVO PLL specific settings and offsets */
++#define LUCID_EVO_PCAL_NOT_DONE		BIT(8)
+ #define LUCID_EVO_ENABLE_VOTE_RUN       BIT(25)
+ #define LUCID_EVO_PLL_L_VAL_MASK        GENMASK(15, 0)
++#define LUCID_EVO_PLL_CAL_L_VAL_SHIFT	16
+ 
+ /* ZONDA PLL specific */
+ #define ZONDA_PLL_OUT_MASK	0xf
+@@ -1994,6 +1996,32 @@ const struct clk_ops clk_alpha_pll_zonda_ops = {
+ };
+ EXPORT_SYMBOL_GPL(clk_alpha_pll_zonda_ops);
+ 
++void clk_lucid_evo_pll_configure(struct clk_alpha_pll *pll, struct regmap *regmap,
++				 const struct alpha_pll_config *config)
++{
++	u32 lval = config->l;
++
++	lval |= TRION_PLL_CAL_VAL << LUCID_EVO_PLL_CAL_L_VAL_SHIFT;
++	clk_alpha_pll_write_config(regmap, PLL_L_VAL(pll), lval);
++	clk_alpha_pll_write_config(regmap, PLL_ALPHA_VAL(pll), config->alpha);
++	clk_alpha_pll_write_config(regmap, PLL_CONFIG_CTL(pll), config->config_ctl_val);
++	clk_alpha_pll_write_config(regmap, PLL_CONFIG_CTL_U(pll), config->config_ctl_hi_val);
++	clk_alpha_pll_write_config(regmap, PLL_CONFIG_CTL_U1(pll), config->config_ctl_hi1_val);
++	clk_alpha_pll_write_config(regmap, PLL_USER_CTL(pll), config->user_ctl_val);
++	clk_alpha_pll_write_config(regmap, PLL_USER_CTL_U(pll), config->user_ctl_hi_val);
++	clk_alpha_pll_write_config(regmap, PLL_TEST_CTL(pll), config->test_ctl_val);
++	clk_alpha_pll_write_config(regmap, PLL_TEST_CTL_U(pll), config->test_ctl_hi_val);
++	clk_alpha_pll_write_config(regmap, PLL_TEST_CTL_U1(pll), config->test_ctl_hi1_val);
++
++	/* Disable PLL output */
++	regmap_update_bits(regmap, PLL_MODE(pll), PLL_OUTCTRL, 0);
++
++	/* Set operation mode to STANDBY and de-assert the reset */
++	regmap_write(regmap, PLL_OPMODE(pll), PLL_STANDBY);
++	regmap_update_bits(regmap, PLL_MODE(pll), PLL_RESET_N, PLL_RESET_N);
++}
++EXPORT_SYMBOL_GPL(clk_lucid_evo_pll_configure);
++
+ static int alpha_pll_lucid_evo_enable(struct clk_hw *hw)
+ {
+ 	struct clk_alpha_pll *pll = to_clk_alpha_pll(hw);
+@@ -2079,6 +2107,31 @@ static void alpha_pll_lucid_evo_disable(struct clk_hw *hw)
+ 	regmap_write(regmap, PLL_OPMODE(pll), PLL_STANDBY);
+ }
+ 
++static int alpha_pll_lucid_evo_prepare(struct clk_hw *hw)
++{
++	struct clk_alpha_pll *pll = to_clk_alpha_pll(hw);
++	struct clk_hw *p;
++	u32 val = 0;
++	int ret;
++
++	/* Return early if calibration is not needed. */
++	regmap_read(pll->clkr.regmap, PLL_MODE(pll), &val);
++	if (!(val & LUCID_EVO_PCAL_NOT_DONE))
++		return 0;
++
++	p = clk_hw_get_parent(hw);
++	if (!p)
++		return -EINVAL;
++
++	ret = alpha_pll_lucid_evo_enable(hw);
++	if (ret)
++		return ret;
++
++	alpha_pll_lucid_evo_disable(hw);
++
++	return 0;
++}
++
+ static unsigned long alpha_pll_lucid_evo_recalc_rate(struct clk_hw *hw,
+ 						     unsigned long parent_rate)
+ {
+@@ -2114,3 +2167,14 @@ const struct clk_ops clk_alpha_pll_postdiv_lucid_evo_ops = {
+ 	.set_rate = clk_lucid_evo_pll_postdiv_set_rate,
+ };
+ EXPORT_SYMBOL_GPL(clk_alpha_pll_postdiv_lucid_evo_ops);
++
++const struct clk_ops clk_alpha_pll_lucid_evo_ops = {
++	.prepare = alpha_pll_lucid_evo_prepare,
++	.enable = alpha_pll_lucid_evo_enable,
++	.disable = alpha_pll_lucid_evo_disable,
++	.is_enabled = clk_trion_pll_is_enabled,
++	.recalc_rate = alpha_pll_lucid_evo_recalc_rate,
++	.round_rate = clk_alpha_pll_round_rate,
++	.set_rate = alpha_pll_lucid_5lpe_set_rate,
++};
++EXPORT_SYMBOL_GPL(clk_alpha_pll_lucid_evo_ops);
+diff --git a/drivers/clk/qcom/clk-alpha-pll.h b/drivers/clk/qcom/clk-alpha-pll.h
+index 6e9907deaf30..0b7a6859ca2c 100644
+--- a/drivers/clk/qcom/clk-alpha-pll.h
++++ b/drivers/clk/qcom/clk-alpha-pll.h
+@@ -152,6 +152,8 @@ extern const struct clk_ops clk_alpha_pll_postdiv_lucid_5lpe_ops;
+ 
+ extern const struct clk_ops clk_alpha_pll_zonda_ops;
+ #define clk_alpha_pll_postdiv_zonda_ops clk_alpha_pll_postdiv_fabia_ops
++
++extern const struct clk_ops clk_alpha_pll_lucid_evo_ops;
+ extern const struct clk_ops clk_alpha_pll_fixed_lucid_evo_ops;
+ extern const struct clk_ops clk_alpha_pll_postdiv_lucid_evo_ops;
+ 
+@@ -168,6 +170,7 @@ void clk_agera_pll_configure(struct clk_alpha_pll *pll, struct regmap *regmap,
+ 
+ void clk_zonda_pll_configure(struct clk_alpha_pll *pll, struct regmap *regmap,
+ 			     const struct alpha_pll_config *config);
+-
++void clk_lucid_evo_pll_configure(struct clk_alpha_pll *pll, struct regmap *regmap,
++				 const struct alpha_pll_config *config);
+ 
+ #endif
+-- 
+2.31.1
+

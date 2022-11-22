@@ -1,0 +1,32 @@
+From 28939c1ca76f403e9869cee10e4b8eb4939c4e47 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Tue, 25 Oct 2022 16:16:30 +0530
+Subject: [PATCH 36/65] clk: qcom: correction of clk_alpha_pll_regs for gpll0
+
+use correct CLK_ALPHA_PLL_TYPE_LUCID_EVO enum for LUCID EVO GPLL0
+for clk_alpha_pll_regs registers. This resolves the unauthorised
+access at EL2 issue we see while enabling UFS and serial console
+and also set correct clock rates.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: I3c582786ccd2ddff37e769b9ef073e809547efda
+---
+ drivers/clk/qcom/gcc-lemans.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/clk/qcom/gcc-lemans.c b/drivers/clk/qcom/gcc-lemans.c
+index 83a17565a2bf..7f7bb541f0dd 100644
+--- a/drivers/clk/qcom/gcc-lemans.c
++++ b/drivers/clk/qcom/gcc-lemans.c
+@@ -75,7 +75,7 @@ static const struct clk_parent_data gcc_parent_data_tcxo = { .index = DT_BI_TCXO
+ 
+ static struct clk_alpha_pll gcc_gpll0 = {
+ 	.offset = 0x0,
+-	.regs = clk_alpha_pll_regs[CLK_ALPHA_PLL_TYPE_LUCID],
++	.regs = clk_alpha_pll_regs[CLK_ALPHA_PLL_TYPE_LUCID_EVO],
+ 	.clkr = {
+ 		.enable_reg = 0x4b028,
+ 		.enable_mask = BIT(0),
+-- 
+2.31.1
+

@@ -1,0 +1,49 @@
+From 04111c9a4a9a32150af0428913d7e7c7f53e871d Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Wed, 19 Oct 2022 11:38:31 +0530
+Subject: [PATCH 31/65] hack: arm64: dts: remove min max ranges for smps4 and
+ smps5 for a-regulator
+
+removed min max ranges for smps4 and smps5 for a-regulator
+as they are out of regulator linear range.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+Change-Id: I60fe633525ac7f4c4f8f3f940b9e77c53845e1ea
+---
+ arch/arm64/boot/dts/qcom/lemans.dts | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/lemans.dts b/arch/arm64/boot/dts/qcom/lemans.dts
+index 2aecd3d06cfd..ba1cab4448ae 100644
+--- a/arch/arm64/boot/dts/qcom/lemans.dts
++++ b/arch/arm64/boot/dts/qcom/lemans.dts
+@@ -23,15 +23,15 @@ pmm8775-a-regulators {
+ 
+ 		vreg_s4a: smps4 {
+ 			regulator-name = "vreg_s4a";
+-			regulator-min-microvolt = <1620000>;
+-			regulator-max-microvolt = <2000000>;
++			//regulator-min-microvolt = <1620000>;
++			//regulator-max-microvolt = <2000000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+ 		vreg_s5a: smps5 {
+ 			regulator-name = "vreg_s5a";
+-			regulator-min-microvolt = <1850000>;
+-			regulator-max-microvolt = <2100000>;
++			//regulator-min-microvolt = <1850000>;
++			//regulator-max-microvolt = <2100000>;
+ 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+ 		};
+ 
+@@ -227,4 +227,4 @@ &ufs_mem_phy {
+ 	vdda-pll-supply = <&vreg_l1c>;
+ 
+ 	status = "okay";
+-};
+\ No newline at end of file
++};
+-- 
+2.31.1
+

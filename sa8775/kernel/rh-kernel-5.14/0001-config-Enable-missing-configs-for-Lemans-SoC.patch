@@ -1,0 +1,78 @@
+From 27e4161fb078a5750b4bd88492e044f152929b6b Mon Sep 17 00:00:00 2001
+From: "Patthan, Baji" <quic_bpatthan@quicinc.com>
+Date: Mon, 21 Nov 2022 14:18:37 -0800
+Subject: [PATCH 01/65] config: Enable missing configs for Lemans SoC
+
+Enable missing configs for Lemans SoC for booting support.
+
+Signed-off-by: Patthan, Baji <quic_bpatthan@quicinc.com>
+Change-Id: I9563e5c9dfde0ec5dd3f428c6a3c2ec65278834f
+---
+ .../generic/arm/aarch64/CONFIG_ARM_QCOM_CPUFREQ_HW               | 1 +
+ .../generic/arm/aarch64/CONFIG_INTERCONNECT_QCOM_LEMANS          | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_PINCTRL_LEMANS   | 1 +
+ .../configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_WDT | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_RTC_DRV_PM8XXX   | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_SA_GCC_LEMANS    | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_SPMI_PMIC_CLKDI  | 1 +
+ 7 files changed, 7 insertions(+)
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARM_QCOM_CPUFREQ_HW
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_INTERCONNECT_QCOM_LEMANS
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_PINCTRL_LEMANS
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_WDT
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RTC_DRV_PM8XXX
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_SA_GCC_LEMANS
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_SPMI_PMIC_CLKDI
+
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARM_QCOM_CPUFREQ_HW b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARM_QCOM_CPUFREQ_HW
+new file mode 100644
+index 000000000000..9b1cbbca85d1
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_ARM_QCOM_CPUFREQ_HW
+@@ -0,0 +1 @@
++CONFIG_ARM_QCOM_CPUFREQ_HW=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_INTERCONNECT_QCOM_LEMANS b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_INTERCONNECT_QCOM_LEMANS
+new file mode 100644
+index 000000000000..fb21fd081de6
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_INTERCONNECT_QCOM_LEMANS
+@@ -0,0 +1 @@
++CONFIG_INTERCONNECT_QCOM_LEMANS=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_PINCTRL_LEMANS b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_PINCTRL_LEMANS
+new file mode 100644
+index 000000000000..cdf3a576c60e
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_PINCTRL_LEMANS
+@@ -0,0 +1 @@
++CONFIG_PINCTRL_LEMANS=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_WDT b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_WDT
+new file mode 100644
+index 000000000000..ca08cee25d93
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_QCOM_WDT
+@@ -0,0 +1 @@
++# CONFIG_QCOM_WDT is not set
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RTC_DRV_PM8XXX b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RTC_DRV_PM8XXX
+new file mode 100644
+index 000000000000..ddfc8a680487
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_RTC_DRV_PM8XXX
+@@ -0,0 +1 @@
++CONFIG_RTC_DRV_PM8XXX=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_SA_GCC_LEMANS b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_SA_GCC_LEMANS
+new file mode 100644
+index 000000000000..d569d85f868d
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_SA_GCC_LEMANS
+@@ -0,0 +1 @@
++CONFIG_SA_GCC_LEMANS=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_SPMI_PMIC_CLKDI b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_SPMI_PMIC_CLKDI
+new file mode 100644
+index 000000000000..3d9dcd889e15
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_SPMI_PMIC_CLKDI
+@@ -0,0 +1 @@
++CONFIG_SPMI_PMIC_CLKDI=y
+-- 
+2.31.1
+
