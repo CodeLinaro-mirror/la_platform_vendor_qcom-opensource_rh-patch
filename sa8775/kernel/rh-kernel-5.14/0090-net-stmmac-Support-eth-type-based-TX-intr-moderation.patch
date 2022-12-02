@@ -1,0 +1,260 @@
+From e4e4aa97fbb28cf1bc20b48bc482e4870f1cdea9 Mon Sep 17 00:00:00 2001
+From: Suraj Jaiswal <jsuraj@codeaurora.org>
+Date: Wed, 16 Dec 2020 12:43:38 +0530
+Subject: [PATCH 90/96] net: stmmac: Support eth type based TX intr moderation
+
+Support eth type based TX intr moderation
+
+Change-Id: Ib1cb5364914092d0fdddef1cd5cfa7d4007bd7df
+Signed-off-by: Suraj Jaiswal <jsuraj@codeaurora.org>
+---
+ .../ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c    |  5 +-
+ .../ethernet/stmicro/stmmac/dwmac-qcom-ethqos.h    |  2 -
+ drivers/net/ethernet/stmicro/stmmac/stmmac.h       |  1 +
+ drivers/net/ethernet/stmicro/stmmac/stmmac_main.c  | 81 ++++++++++++++++------
+ 4 files changed, 64 insertions(+), 25 deletions(-)
+
+diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c b/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c
+index 4a3fe5c..67abf1e 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c
+@@ -1,5 +1,7 @@
+ // SPDX-License-Identifier: GPL-2.0
+ // Copyright (c) 2018-19, Linaro Limited
++// Copyright (c) 2021, The Linux Foundation. All rights reserved.
++// Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
+ 
+ #include <linux/module.h>
+ #include <linux/of.h>
+@@ -239,7 +241,7 @@ static void dwmac_qcom_program_avb_algorithm(struct stmmac_priv *priv,
+ 				  l_avb_struct.qinx);
+ }
+ 
+-unsigned int dwmac_qcom_get_plat_tx_coal_frames(struct sk_buff *skb)
++static unsigned int dwmac_qcom_get_plat_tx_coal_frames(struct sk_buff *skb)
+ {
+ 	bool is_udp;
+ 	unsigned int eth_type;
+@@ -1169,6 +1171,7 @@ static int qcom_ethqos_probe(struct platform_device *pdev)
+ 	plat_dat->bsp_priv = ethqos;
+ 	plat_dat->fix_mac_speed = ethqos_fix_mac_speed;
+ 	plat_dat->tx_select_queue = dwmac_qcom_select_queue;
++	plat_dat->get_plat_tx_coal_frames = dwmac_qcom_get_plat_tx_coal_frames;
+ 	plat_dat->has_gmac4 = 1;
+ 	plat_dat->pmt = 1;
+ 	plat_dat->tso_en = of_property_read_bool(np, "snps,tso");
+diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.h b/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.h
+index 82b6d28..03e3ea2 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.h
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.h
+@@ -212,6 +212,4 @@ struct dwmac_qcom_avb_algorithm {
+ 	struct dwmac_qcom_avb_algorithm_params speed1000params;
+ 	enum dwmac_qcom_queue_operating_mode op_mode;
+ };
+-
+-unsigned int dwmac_qcom_get_plat_tx_coal_frames(struct sk_buff *skb);
+ #endif
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac.h b/drivers/net/ethernet/stmicro/stmmac/stmmac.h
+index b9944d5..073c3b3 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac.h
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac.h
+@@ -180,6 +180,7 @@ struct stmmac_priv {
+ 	u32 tx_coal_frames[MTL_MAX_TX_QUEUES];
+ 	u32 tx_coal_timer[MTL_MAX_TX_QUEUES];
+ 	u32 rx_coal_frames[MTL_MAX_TX_QUEUES];
++	bool tx_coal_timer_disable;
+ 
+ 	int tx_coalesce;
+ 	int hwts_tx_en;
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+index e5ba784..2dbc4a4 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+@@ -2632,8 +2632,9 @@ static int stmmac_tx_clean(struct stmmac_priv *priv, int budget, u32 queue)
+ 	}
+ 	tx_q->dirty_tx = entry;
+ 
+-	netdev_tx_completed_queue(netdev_get_tx_queue(priv->dev, queue),
+-				  pkts_compl, bytes_compl);
++	if (!priv->tx_coal_timer_disable)
++		netdev_tx_completed_queue(netdev_get_tx_queue(priv->dev, queue),
++					  pkts_compl, bytes_compl);
+ 
+ 	if (unlikely(netif_tx_queue_stopped(netdev_get_tx_queue(priv->dev,
+ 								queue))) &&
+@@ -2672,11 +2673,16 @@ static int stmmac_tx_clean(struct stmmac_priv *priv, int budget, u32 queue)
+ 		mod_timer(&priv->eee_ctrl_timer, STMMAC_LPI_T(priv->tx_lpi_timer));
+ 	}
+ 
+-	/* We still have pending packets, let's call for a new scheduling */
+-	if (tx_q->dirty_tx != tx_q->cur_tx)
+-		hrtimer_start(&tx_q->txtimer,
+-			      STMMAC_COAL_TIMER(priv->tx_coal_timer[queue]),
+-			      HRTIMER_MODE_REL);
++	if (!priv->tx_coal_timer_disable) {
++		/**
++		 * We still have pending packets,
++		 * let's call for a new scheduling
++		 */
++		if (tx_q->dirty_tx != tx_q->cur_tx)
++			hrtimer_start(&tx_q->txtimer,
++				      STMMAC_COAL_TIMER(priv->tx_coal_timer[queue]),
++				      HRTIMER_MODE_REL);
++	}
+ 
+ 	__netif_tx_unlock_bh(netdev_get_tx_queue(priv->dev, queue));
+ 
+@@ -3734,6 +3740,7 @@ int stmmac_open(struct net_device *dev)
+ 	int bfsize = 0;
+ 	u32 chan;
+ 	int ret;
++	u32 rx_channel_count = priv->plat->rx_queues_to_use;
+ 
+ 	ret = pm_runtime_get_sync(priv->device);
+ 	if (ret < 0) {
+@@ -3810,7 +3817,12 @@ int stmmac_open(struct net_device *dev)
+ 		goto init_error;
+ 	}
+ 
+-	stmmac_init_coalesce(priv);
++	if (!priv->tx_coal_timer_disable) {
++		stmmac_init_coalesce(priv);
++	} else {
++		for (chan = 0; chan < rx_channel_count; chan++)
++			priv->rx_coal_frames[chan] = STMMAC_RX_FRAMES;
++	}
+ 
+ 	if (!priv->plat->mac2mac_en) {
+ 		phylink_start(priv->phylink);
+@@ -3837,9 +3849,10 @@ int stmmac_open(struct net_device *dev)
+ irq_error:
+ 	if (!priv->plat->mac2mac_en)
+ 		phylink_stop(priv->phylink);
+-	for (chan = 0; chan < priv->plat->tx_queues_to_use; chan++)
+-		hrtimer_cancel(&priv->tx_queue[chan].txtimer);
+-
++	if (!priv->tx_coal_timer_disable) {
++		for (chan = 0; chan < priv->plat->tx_queues_to_use; chan++)
++			hrtimer_cancel(&priv->tx_queue[chan].txtimer);
++	}
+ 	stmmac_hw_teardown(dev);
+ init_error:
+ 	free_dma_desc_resources(priv);
+@@ -3882,8 +3895,10 @@ int stmmac_release(struct net_device *dev)
+ 
+ 	stmmac_disable_all_queues(priv);
+ 
+-	for (chan = 0; chan < priv->plat->tx_queues_to_use; chan++)
+-		hrtimer_cancel(&priv->tx_queue[chan].txtimer);
++	if (!priv->tx_coal_timer_disable) {
++		for (chan = 0; chan < priv->plat->tx_queues_to_use; chan++)
++			hrtimer_cancel(&priv->tx_queue[chan].txtimer);
++	}
+ 
+ 	/* Free the IRQ lines */
+ 	stmmac_free_irq(dev, REQ_IRQ_ERR_ALL, 0);
+@@ -4263,10 +4278,13 @@ static netdev_tx_t stmmac_tso_xmit(struct sk_buff *skb, struct net_device *dev)
+ 		print_pkt(skb->data, skb_headlen(skb));
+ 	}
+ 
+-	netdev_tx_sent_queue(netdev_get_tx_queue(dev, queue), skb->len);
++	if (!priv->tx_coal_timer_disable)
++		netdev_tx_sent_queue(netdev_get_tx_queue(dev, queue),
++				     skb->len);
+ 
+ 	stmmac_flush_tx_descriptors(priv, queue);
+-	stmmac_tx_timer_arm(priv, queue);
++	if (!priv->tx_coal_timer_disable)
++		stmmac_tx_timer_arm(priv, queue);
+ 
+ 	return NETDEV_TX_OK;
+ 
+@@ -4505,12 +4523,15 @@ static netdev_tx_t stmmac_xmit(struct sk_buff *skb, struct net_device *dev)
+ 
+ 	stmmac_set_tx_owner(priv, first);
+ 
+-	netdev_tx_sent_queue(netdev_get_tx_queue(dev, queue), skb->len);
++	if (!priv->tx_coal_timer_disable)
++		netdev_tx_sent_queue(netdev_get_tx_queue(dev, queue),
++				     skb->len);
+ 
+ 	stmmac_enable_dma_transmission(priv, priv->ioaddr);
+ 
+ 	stmmac_flush_tx_descriptors(priv, queue);
+-	stmmac_tx_timer_arm(priv, queue);
++	if (!priv->tx_coal_timer_disable)
++		stmmac_tx_timer_arm(priv, queue);
+ 
+ 	return NETDEV_TX_OK;
+ 
+@@ -4836,7 +4857,7 @@ static void stmmac_finalize_xdp_rx(struct stmmac_priv *priv,
+ 
+ 	queue = stmmac_xdp_get_tx_queue(priv, cpu);
+ 
+-	if (xdp_status & STMMAC_XDP_TX)
++	if (xdp_status & STMMAC_XDP_TX && !priv->tx_coal_timer_disable)
+ 		stmmac_tx_timer_arm(priv, queue);
+ 
+ 	if (xdp_status & STMMAC_XDP_REDIRECT)
+@@ -6466,7 +6487,8 @@ static int stmmac_xdp_xmit(struct net_device *dev, int num_frames,
+ 
+ 	if (flags & XDP_XMIT_FLUSH) {
+ 		stmmac_flush_tx_descriptors(priv, queue);
+-		stmmac_tx_timer_arm(priv, queue);
++		if (!priv->tx_coal_timer_disable)
++			stmmac_tx_timer_arm(priv, queue);
+ 	}
+ 
+ 	__netif_tx_unlock(nq);
+@@ -7210,6 +7232,10 @@ int stmmac_dvr_probe(struct device *device,
+ 			goto error_serdes_powerup;
+ 	}
+ 
++	/* Disable tx_coal_timer if plat provides callback */
++	priv->tx_coal_timer_disable =
++		plat_dat->get_plat_tx_coal_frames ? true : false;
++
+ #ifdef CONFIG_DEBUG_FS
+ 	stmmac_init_fs(ndev);
+ #endif
+@@ -7312,8 +7338,10 @@ int stmmac_suspend(struct device *dev)
+ 
+ 	stmmac_disable_all_queues(priv);
+ 
+-	for (chan = 0; chan < priv->plat->tx_queues_to_use; chan++)
+-		hrtimer_cancel(&priv->tx_queue[chan].txtimer);
++	if (!priv->tx_coal_timer_disable) {
++		for (chan = 0; chan < priv->plat->tx_queues_to_use; chan++)
++			hrtimer_cancel(&priv->tx_queue[chan].txtimer);
++	}
+ 
+ 	if (priv->eee_enabled) {
+ 		priv->tx_path_in_lpi_mode = false;
+@@ -7408,6 +7436,8 @@ int stmmac_resume(struct device *dev)
+ 	struct net_device *ndev = dev_get_drvdata(dev);
+ 	struct stmmac_priv *priv = netdev_priv(ndev);
+ 	int ret;
++	u32 chan;
++	u32 rx_channel_count = priv->plat->rx_queues_to_use;
+ 
+ 	if (!netif_running(ndev))
+ 		return 0;
+@@ -7463,7 +7493,14 @@ int stmmac_resume(struct device *dev)
+ 	stmmac_clear_descriptors(priv);
+ 
+ 	stmmac_hw_setup(ndev, false);
+-	stmmac_init_coalesce(priv);
++
++	if (!priv->tx_coal_timer_disable) {
++		stmmac_init_coalesce(priv);
++	} else {
++		for (chan = 0; chan < rx_channel_count; chan++)
++			priv->rx_coal_frames[chan] = STMMAC_RX_FRAMES;
++	}
++
+ 	stmmac_set_rx_mode(ndev);
+ 
+ 	stmmac_restore_hw_vlan_rx_fltr(priv, ndev, priv->hw);
+-- 
+2.7.4
+
