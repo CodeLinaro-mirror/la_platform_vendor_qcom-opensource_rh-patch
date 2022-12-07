@@ -1,0 +1,250 @@
+From f02005491a15495f79fed28b33ed0fa4f0f43ee2 Mon Sep 17 00:00:00 2001
+From: Nagarjuna Chaganti <nchagant@codeaurora.org>
+Date: Mon, 7 Jun 2021 22:39:28 +0530
+Subject: [PATCH 73/96] net: stmmac: Add support for Mac2Mac
+
+This commit adds support for mac2mac connectivity. This
+functionality needs to be enabled via a dts entry.
+
+Change-Id: If462d97bc1804b2c5d357edc36787d6999625599
+Signed-off-by: Nagarjuna Chaganti <nchagant@codeaurora.org>
+---
+ .../ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c    | 18 +++++++-
+ drivers/net/ethernet/stmicro/stmmac/stmmac.h       |  1 +
+ .../net/ethernet/stmicro/stmmac/stmmac_ethtool.c   | 22 ++++++++++
+ drivers/net/ethernet/stmicro/stmmac/stmmac_main.c  | 51 +++++++++++++++++++++-
+ .../net/ethernet/stmicro/stmmac/stmmac_platform.c  | 11 +++--
+ include/linux/stmmac.h                             |  3 ++
+ 6 files changed, 101 insertions(+), 5 deletions(-)
+
+diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c b/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c
+index eb7ce3c..29c4af3 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c
++++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-qcom-ethqos.c
+@@ -551,6 +551,8 @@ static int qcom_ethqos_probe(struct platform_device *pdev)
+ 	struct stmmac_resources stmmac_res;
+ 	struct qcom_ethqos *ethqos = NULL;
+ 	int ret;
++	struct net_device *ndev;
++	struct stmmac_priv *priv;
+ 
+ 	if (of_device_is_compatible(pdev->dev.of_node,
+ 				    "qcom,emac-smmu-embedded"))
+@@ -605,6 +607,14 @@ static int qcom_ethqos_probe(struct platform_device *pdev)
+ 	plat_dat->pmt = 1;
+ 	plat_dat->tso_en = of_property_read_bool(np, "snps,tso");
+ 
++	/* Get rgmii interface speed for mac2c from device tree */
++	if (of_property_read_u32(np, "mac2mac-rgmii-speed",
++				 &plat_dat->mac2mac_rgmii_speed))
++		plat_dat->mac2mac_rgmii_speed = -1;
++	else
++		ETHQOSINFO("mac2mac rgmii speed = %d\n",
++			   plat_dat->mac2mac_rgmii_speed);
++
+ 	if (of_property_read_bool(pdev->dev.of_node,
+ 				  "emac-core-version")) {
+ 		/* Read emac core version value from dtsi */
+@@ -642,8 +652,14 @@ static int qcom_ethqos_probe(struct platform_device *pdev)
+ 		goto err_clk;
+ 
+ 	rgmii_dump(ethqos);
+-
+ 	qcom_ethqos_read_iomacro_por_values(ethqos);
++
++	ndev = dev_get_drvdata(&ethqos->pdev->dev);
++	priv = netdev_priv(ndev);
++
++	if (priv->plat->mac2mac_en)
++		priv->plat->mac2mac_link = 0;
++
+ 	return ret;
+ 
+ err_clk:
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac.h b/drivers/net/ethernet/stmicro/stmmac/stmmac.h
+index 9ecb46d..32ef026 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac.h
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac.h
+@@ -355,6 +355,7 @@ int stmmac_xsk_wakeup(struct net_device *dev, u32 queue, u32 flags);
+ struct timespec64 stmmac_calc_tas_basetime(ktime_t old_base_time,
+ 					   ktime_t current_time,
+ 					   u64 cycle_time);
++void stmmac_mac2mac_adjust_link(int speed, struct stmmac_priv *priv);
+ 
+ #if IS_ENABLED(CONFIG_STMMAC_SELFTESTS)
+ void stmmac_selftest_run(struct net_device *dev,
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c
+index 9a32a28..eaeb838 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c
+@@ -285,6 +285,13 @@ static int stmmac_ethtool_get_link_ksettings(struct net_device *dev,
+ 					     struct ethtool_link_ksettings *cmd)
+ {
+ 	struct stmmac_priv *priv = netdev_priv(dev);
++	struct phy_device *phy = dev->phydev;
++
++	if (!phy)
++		return -ENODEV;
++
++	if (!netif_running(dev))
++		return -EBUSY;
+ 
+ 	if (priv->hw->pcs & STMMAC_PCS_RGMII ||
+ 	    priv->hw->pcs & STMMAC_PCS_SGMII) {
+@@ -371,6 +378,13 @@ stmmac_ethtool_set_link_ksettings(struct net_device *dev,
+ 				  const struct ethtool_link_ksettings *cmd)
+ {
+ 	struct stmmac_priv *priv = netdev_priv(dev);
++	struct phy_device *phy = dev->phydev;
++
++	if (!phy) {
++		pr_err("%s: %s: PHY is not registered\n",
++		       __func__, dev->name);
++		return -ENODEV;
++	}
+ 
+ 	if (priv->hw->pcs & STMMAC_PCS_RGMII ||
+ 	    priv->hw->pcs & STMMAC_PCS_SGMII) {
+@@ -504,6 +518,14 @@ stmmac_set_pauseparam(struct net_device *netdev,
+ 	struct stmmac_priv *priv = netdev_priv(netdev);
+ 	struct rgmii_adv adv_lp;
+ 
++	struct phy_device *phy = netdev->phydev;
++
++	if (!phy) {
++		pr_err("%s: %s: PHY is not registered\n",
++		       __func__, netdev->name);
++		return -ENODEV;
++	}
++
+ 	if (priv->hw->pcs && !stmmac_pcs_get_adv_lp(priv, priv->ioaddr, &adv_lp)) {
+ 		pause->autoneg = 1;
+ 		if (!adv_lp.pause)
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+index 4ebc4a4..161e810 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+@@ -388,6 +388,26 @@ static void stmmac_lpi_entry_timer_config(struct stmmac_priv *priv, bool en)
+ }
+ 
+ /**
++ * stmmac_hw_fix_mac_speed - callback for speed selection
++ * @priv: driver private structure
++ * Description: on some platforms (e.g. ST), some HW system configuration
++ * registers have to be set according to the link speed negotiated.
++ */
++static inline void stmmac_hw_fix_mac_speed(struct stmmac_priv *priv)
++{
++	if (likely(priv->plat->fix_mac_speed)) {
++		if (priv->plat->mac2mac_en) {
++			priv->plat->fix_mac_speed(priv->plat->bsp_priv,
++					priv->speed);
++			return;
++		}
++
++		priv->plat->fix_mac_speed(priv->plat->bsp_priv,
++					  SPEED_10);
++	}
++}
++
++/**
+  * stmmac_enable_eee_mode - check and enter in LPI mode
+  * @priv: driver private structure
+  * Description: this function is to verify and enter in LPI mode in case of
+@@ -3617,6 +3637,27 @@ static int stmmac_request_irq(struct net_device *dev)
+ 	return ret;
+ }
+ 
++void stmmac_mac2mac_adjust_link(int speed, struct stmmac_priv *priv)
++{
++	u32 ctrl = readl_relaxed(priv->ioaddr + MAC_CTRL_REG);
++
++	ctrl &= ~priv->hw->link.speed_mask;
++
++	if (speed == SPEED_1000) {
++		ctrl |= priv->hw->link.speed1000;
++		priv->speed = SPEED_1000;
++	} else if (speed == SPEED_100) {
++		ctrl |= priv->hw->link.speed100;
++		priv->speed = SPEED_100;
++	} else {
++		ctrl |= priv->hw->link.speed10;
++		priv->speed = SPEED_10;
++	}
++
++	stmmac_hw_fix_mac_speed(priv);
++	writel_relaxed(ctrl, priv->ioaddr + MAC_CTRL_REG);
++}
++
+ /**
+  *  stmmac_open - open entry point of the driver
+  *  @dev : pointer to the device structure.
+@@ -3640,7 +3681,8 @@ int stmmac_open(struct net_device *dev)
+ 		return ret;
+ 	}
+ 
+-	if (priv->hw->pcs != STMMAC_PCS_TBI &&
++	if (!priv->plat->mac2mac_en &&
++	    priv->hw->pcs != STMMAC_PCS_TBI &&
+ 	    priv->hw->pcs != STMMAC_PCS_RTBI &&
+ 	    (!priv->hw->xpcs ||
+ 	     xpcs_get_an_mode(priv->hw->xpcs, mode) != DW_AN_C73)) {
+@@ -3716,6 +3758,13 @@ int stmmac_open(struct net_device *dev)
+ 	stmmac_enable_all_queues(priv);
+ 	netif_tx_start_all_queues(priv->dev);
+ 
++	if (priv->plat->mac2mac_en) {
++		stmmac_mac2mac_adjust_link(priv->plat->mac2mac_rgmii_speed,
++					   priv);
++		priv->plat->mac2mac_link = true;
++		netif_carrier_on(dev);
++	}
++
+ 	return 0;
+ 
+ irq_error:
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c
+index 2f960b1..1e33e56 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c
+@@ -443,6 +443,9 @@ stmmac_probe_config_dt(struct platform_device *pdev, u8 *mac)
+ 	/* Default to phy auto-detection */
+ 	plat->phy_addr = -1;
+ 
++	/* Flag for mac2mac feature support*/
++	plat->mac2mac_en = of_property_read_bool(np, "mac2mac");
++
+ 	/* Default to get clk_csr from stmmac_clk_crs_set(),
+ 	 * or get clk_csr from device tree.
+ 	 */
+@@ -456,9 +459,11 @@ stmmac_probe_config_dt(struct platform_device *pdev, u8 *mac)
+ 		dev_warn(&pdev->dev, "snps,phy-addr property is deprecated\n");
+ 
+ 	/* To Configure PHY by using all device-tree supported properties */
+-	rc = stmmac_dt_phy(plat, np, &pdev->dev);
+-	if (rc)
+-		return ERR_PTR(rc);
++	if (!plat->mac2mac_en) {
++		rc = stmmac_dt_phy(plat, np, &pdev->dev);
++		if (rc)
++			return ERR_PTR(rc);
++	}
+ 
+ 	of_property_read_u32(np, "tx-fifo-depth", &plat->tx_fifo_size);
+ 
+diff --git a/include/linux/stmmac.h b/include/linux/stmmac.h
+index ae1aff5..95d70b4 100644
+--- a/include/linux/stmmac.h
++++ b/include/linux/stmmac.h
+@@ -282,5 +282,8 @@ struct plat_stmmacenet_data {
+ 	bool use_phy_wol;
+ 
+ 	struct emac_emb_smmu_cb_ctx stmmac_emb_smmu_ctx;
++	int mac2mac_rgmii_speed;
++	bool mac2mac_en;
++	int mac2mac_link;
+ };
+ #endif
+-- 
+2.7.4
+

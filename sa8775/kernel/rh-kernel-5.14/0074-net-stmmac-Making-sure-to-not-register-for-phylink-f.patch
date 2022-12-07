@@ -1,0 +1,313 @@
+From d02572b5a3e25b771c9db27357e8817595c892c3 Mon Sep 17 00:00:00 2001
+From: Nagarjuna Chaganti <nchagant@codeaurora.org>
+Date: Wed, 30 Jun 2021 14:31:09 +0530
+Subject: [PATCH 74/96] net: stmmac: Making sure to not register for phylink
+ for mac2mac
+
+When mac2mac is enabled, phylink is redundant. Hence the driver
+shouldn't be operating over phylink framework. This commit disables
+the same.
+
+Change-Id: I6c802ebd3e9cdac783c4f024d7e0c93e16668560
+Signed-off-by: Nagarjuna Chaganti <nchagant@codeaurora.org>
+---
+ .../net/ethernet/stmicro/stmmac/stmmac_ethtool.c   | 51 +++++++++++-----
+ drivers/net/ethernet/stmicro/stmmac/stmmac_main.c  | 71 ++++++++++++++--------
+ 2 files changed, 81 insertions(+), 41 deletions(-)
+
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c
+index eaeb838..470793f 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_ethtool.c
+@@ -370,7 +370,10 @@ static int stmmac_ethtool_get_link_ksettings(struct net_device *dev,
+ 		return 0;
+ 	}
+ 
+-	return phylink_ethtool_ksettings_get(priv->phylink, cmd);
++	if (!priv->plat->mac2mac_en)
++		return phylink_ethtool_ksettings_get(priv->phylink, cmd);
++	else
++		return 0;
+ }
+ 
+ static int
+@@ -408,7 +411,11 @@ stmmac_ethtool_set_link_ksettings(struct net_device *dev,
+ 		return 0;
+ 	}
+ 
+-	return phylink_ethtool_ksettings_set(priv->phylink, cmd);
++	if (!priv->plat->mac2mac_en)
++		return phylink_ethtool_ksettings_set(priv->phylink, cmd);
++	else
++		return 0;
++
+ }
+ 
+ static u32 stmmac_ethtool_getmsglevel(struct net_device *dev)
+@@ -461,7 +468,11 @@ static int stmmac_nway_reset(struct net_device *dev)
+ {
+ 	struct stmmac_priv *priv = netdev_priv(dev);
+ 
+-	return phylink_ethtool_nway_reset(priv->phylink);
++	if (!priv->plat->mac2mac_en)
++		return phylink_ethtool_nway_reset(priv->phylink);
++	else
++		return 0;
++
+ }
+ 
+ static void stmmac_get_ringparam(struct net_device *netdev,
+@@ -507,7 +518,8 @@ stmmac_get_pauseparam(struct net_device *netdev,
+ 		if (!adv_lp.pause)
+ 			return;
+ 	} else {
+-		phylink_ethtool_get_pauseparam(priv->phylink, pause);
++		if (!priv->plat->mac2mac_en)
++			phylink_ethtool_get_pauseparam(priv->phylink, pause);
+ 	}
+ }
+ 
+@@ -532,7 +544,10 @@ stmmac_set_pauseparam(struct net_device *netdev,
+ 			return -EOPNOTSUPP;
+ 		return 0;
+ 	} else {
+-		return phylink_ethtool_set_pauseparam(priv->phylink, pause);
++		if (!priv->plat->mac2mac_en)
++			return phylink_ethtool_set_pauseparam(priv->phylink, pause);
++		else
++			return 0;
+ 	}
+ }
+ 
+@@ -571,9 +586,12 @@ static void stmmac_get_ethtool_stats(struct net_device *dev,
+ 			}
+ 		}
+ 		if (priv->eee_enabled) {
+-			int val = phylink_get_eee_err(priv->phylink);
+-			if (val)
+-				priv->xstats.phy_eee_wakeup_error_n = val;
++			if (!priv->plat->mac2mac_en) {
++				int val = phylink_get_eee_err(priv->phylink);
++
++				if (val)
++					priv->xstats.phy_eee_wakeup_error_n = val;
++			}
+ 		}
+ 
+ 		if (priv->synopsys_id >= DWMAC_CORE_3_50)
+@@ -663,7 +681,7 @@ static void stmmac_get_wol(struct net_device *dev, struct ethtool_wolinfo *wol)
+ {
+ 	struct stmmac_priv *priv = netdev_priv(dev);
+ 
+-	if (!priv->plat->pmt)
++	if (!priv->plat->mac2mac_en && !priv->plat->pmt)
+ 		return phylink_ethtool_get_wol(priv->phylink, wol);
+ 
+ 	mutex_lock(&priv->lock);
+@@ -684,7 +702,7 @@ static int stmmac_set_wol(struct net_device *dev, struct ethtool_wolinfo *wol)
+ 	if (!device_can_wakeup(priv->device))
+ 		return -EOPNOTSUPP;
+ 
+-	if (!priv->plat->pmt) {
++	if (!priv->plat->mac2mac_en && !priv->plat->pmt) {
+ 		int ret = phylink_ethtool_set_wol(priv->phylink, wol);
+ 
+ 		if (!ret)
+@@ -730,7 +748,10 @@ static int stmmac_ethtool_op_get_eee(struct net_device *dev,
+ 	edata->tx_lpi_timer = priv->tx_lpi_timer;
+ 	edata->tx_lpi_enabled = priv->tx_lpi_enabled;
+ 
+-	return phylink_ethtool_get_eee(priv->phylink, edata);
++	if (!priv->plat->mac2mac_en)
++		return phylink_ethtool_get_eee(priv->phylink, edata);
++	else
++		return 0;
+ }
+ 
+ static int stmmac_ethtool_op_set_eee(struct net_device *dev,
+@@ -757,9 +778,11 @@ static int stmmac_ethtool_op_set_eee(struct net_device *dev,
+ 	if (!edata->eee_enabled)
+ 		stmmac_disable_eee_mode(priv);
+ 
+-	ret = phylink_ethtool_set_eee(priv->phylink, edata);
+-	if (ret)
+-		return ret;
++	if (!priv->plat->mac2mac_en) {
++		ret = phylink_ethtool_set_eee(priv->phylink, edata);
++		if (ret)
++			return ret;
++	}
+ 
+ 	if (edata->eee_enabled &&
+ 	    priv->tx_lpi_timer != edata->tx_lpi_timer) {
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+index 161e810..2853022 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+@@ -3747,9 +3747,11 @@ int stmmac_open(struct net_device *dev)
+ 
+ 	stmmac_init_coalesce(priv);
+ 
+-	phylink_start(priv->phylink);
+-	/* We may have called phylink_speed_down before */
+-	phylink_speed_up(priv->phylink);
++	if (!priv->plat->mac2mac_en) {
++		phylink_start(priv->phylink);
++		/* We may have called phylink_speed_down before */
++		phylink_speed_up(priv->phylink);
++	}
+ 
+ 	ret = stmmac_request_irq(dev);
+ 	if (ret)
+@@ -3768,8 +3770,8 @@ int stmmac_open(struct net_device *dev)
+ 	return 0;
+ 
+ irq_error:
+-	phylink_stop(priv->phylink);
+-
++	if (!priv->plat->mac2mac_en)
++		phylink_stop(priv->phylink);
+ 	for (chan = 0; chan < priv->plat->tx_queues_to_use; chan++)
+ 		hrtimer_cancel(&priv->tx_queue[chan].txtimer);
+ 
+@@ -3777,7 +3779,8 @@ int stmmac_open(struct net_device *dev)
+ init_error:
+ 	free_dma_desc_resources(priv);
+ dma_desc_error:
+-	phylink_disconnect_phy(priv->phylink);
++	if (!priv->plat->mac2mac_en)
++		phylink_disconnect_phy(priv->phylink);
+ init_phy_error:
+ 	pm_runtime_put(priv->device);
+ 	return ret;
+@@ -3804,11 +3807,13 @@ int stmmac_release(struct net_device *dev)
+ 	struct stmmac_priv *priv = netdev_priv(dev);
+ 	u32 chan;
+ 
+-	if (device_may_wakeup(priv->device))
++	if (device_may_wakeup(priv->device) && !priv->plat->mac2mac_en)
+ 		phylink_speed_down(priv->phylink, false);
+ 	/* Stop and disconnect the PHY */
+-	phylink_stop(priv->phylink);
+-	phylink_disconnect_phy(priv->phylink);
++	if (!priv->plat->mac2mac_en) {
++		phylink_stop(priv->phylink);
++		phylink_disconnect_phy(priv->phylink);
++	}
+ 
+ 	stmmac_disable_all_queues(priv);
+ 
+@@ -5841,7 +5846,8 @@ static int stmmac_ioctl(struct net_device *dev, struct ifreq *rq, int cmd)
+ 	case SIOCGMIIPHY:
+ 	case SIOCGMIIREG:
+ 	case SIOCSMIIREG:
+-		ret = phylink_mii_ioctl(priv->phylink, rq, cmd);
++		if (!priv->plat->mac2mac_en)
++			ret = phylink_mii_ioctl(priv->phylink, rq, cmd);
+ 		break;
+ 	case SIOCSHWTSTAMP:
+ 		ret = stmmac_hwtstamp_set(dev, rq);
+@@ -7036,7 +7042,8 @@ int stmmac_dvr_probe(struct device *device,
+ 	pm_runtime_set_active(device);
+ 	pm_runtime_enable(device);
+ 
+-	if (priv->hw->pcs != STMMAC_PCS_TBI &&
++	if (!priv->plat->mac2mac_en &&
++	    priv->hw->pcs != STMMAC_PCS_TBI &&
+ 	    priv->hw->pcs != STMMAC_PCS_RTBI) {
+ 		/* MDIO bus Registration */
+ 		ret = stmmac_mdio_register(ndev);
+@@ -7057,7 +7064,9 @@ int stmmac_dvr_probe(struct device *device,
+ 			goto error_xpcs_setup;
+ 	}
+ 
+-	ret = stmmac_phy_setup(priv);
++	if (!priv->plat->mac2mac_en)
++		ret = stmmac_phy_setup(priv);
++
+ 	if (ret) {
+ 		netdev_err(ndev, "failed to setup phy (%d)\n", ret);
+ 		goto error_phy_setup;
+@@ -7092,7 +7101,8 @@ int stmmac_dvr_probe(struct device *device,
+ error_serdes_powerup:
+ 	unregister_netdev(ndev);
+ error_netdev_register:
+-	phylink_destroy(priv->phylink);
++	if (!priv->plat->mac2mac_en)
++		phylink_destroy(priv->phylink);
+ error_xpcs_setup:
+ error_phy_setup:
+ 	if (priv->hw->pcs != STMMAC_PCS_TBI &&
+@@ -7135,7 +7145,8 @@ int stmmac_dvr_remove(struct device *dev)
+ #ifdef CONFIG_DEBUG_FS
+ 	stmmac_exit_fs(ndev);
+ #endif
+-	phylink_destroy(priv->phylink);
++	if (!priv->plat->mac2mac_en)
++		phylink_destroy(priv->phylink);
+ 	if (priv->plat->stmmac_rst)
+ 		reset_control_assert(priv->plat->stmmac_rst);
+ 	reset_control_assert(priv->plat->stmmac_ahb_rst);
+@@ -7169,7 +7180,8 @@ int stmmac_suspend(struct device *dev)
+ 	if (!ndev || !netif_running(ndev))
+ 		return 0;
+ 
+-	phylink_mac_change(priv->phylink, false);
++	if (!priv->plat->mac2mac_en)
++		phylink_mac_change(priv->phylink, false);
+ 
+ 	mutex_lock(&priv->lock);
+ 
+@@ -7197,11 +7209,13 @@ int stmmac_suspend(struct device *dev)
+ 		priv->irq_wake = 1;
+ 	} else {
+ 		mutex_unlock(&priv->lock);
+-		rtnl_lock();
+-		if (device_may_wakeup(priv->device))
+-			phylink_speed_down(priv->phylink, false);
+-		phylink_stop(priv->phylink);
+-		rtnl_unlock();
++		if (!priv->plat->mac2mac_en) {
++			rtnl_lock();
++			if (device_may_wakeup(priv->device))
++				phylink_speed_down(priv->phylink, false);
++			phylink_stop(priv->phylink);
++			rtnl_unlock();
++		}
+ 		mutex_lock(&priv->lock);
+ 
+ 		stmmac_mac_set(priv, priv->ioaddr, false);
+@@ -7307,12 +7321,14 @@ int stmmac_resume(struct device *dev)
+ 			return ret;
+ 	}
+ 
+-	if (!device_may_wakeup(priv->device) || !priv->plat->pmt) {
+-		rtnl_lock();
+-		phylink_start(priv->phylink);
+-		/* We may have called phylink_speed_down before */
+-		phylink_speed_up(priv->phylink);
+-		rtnl_unlock();
++	if (!priv->plat->mac2mac_en) {
++		if (!device_may_wakeup(priv->device) || !priv->plat->pmt) {
++			rtnl_lock();
++			phylink_start(priv->phylink);
++			/* We may have called phylink_speed_down before */
++			phylink_speed_up(priv->phylink);
++			rtnl_unlock();
++		}
+ 	}
+ 
+ 	rtnl_lock();
+@@ -7334,7 +7350,8 @@ int stmmac_resume(struct device *dev)
+ 	mutex_unlock(&priv->lock);
+ 	rtnl_unlock();
+ 
+-	phylink_mac_change(priv->phylink, true);
++	if (!priv->plat->mac2mac_en)
++		phylink_mac_change(priv->phylink, true);
+ 
+ 	netif_device_attach(ndev);
+ 
+-- 
+2.7.4
+
