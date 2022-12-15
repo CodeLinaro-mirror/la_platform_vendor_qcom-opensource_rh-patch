@@ -1,0 +1,41 @@
+From 47b4da53b3e48d5adaee3b0ece49c7fd101b3f12 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Fri, 2 Dec 2022 14:43:58 +0530
+Subject: [PATCH] hack: clk: qcom: gcc-sc8280xp: hack to keep video axi clks
+ always on
+
+This is a hack patch to enable gcc_video_axi0_clk and
+gcc_video_axi1_clk as always on.
+
+These clocks are enabled from bootloader when video f/w is loaded,
+but when hlos comes up gcc driver keep the clock disabled due to
+no vote.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+---
+ drivers/clk/qcom/gcc-sc8280xp.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/clk/qcom/gcc-sc8280xp.c b/drivers/clk/qcom/gcc-sc8280xp.c
+index 4b894442fdf5..0e9505d62d32 100644
+--- a/drivers/clk/qcom/gcc-sc8280xp.c
++++ b/drivers/clk/qcom/gcc-sc8280xp.c
+@@ -6755,6 +6755,7 @@ static struct clk_branch gcc_video_axi0_clk = {
+ 		.enable_mask = BIT(0),
+ 		.hw.init = &(const struct clk_init_data) {
+ 			.name = "gcc_video_axi0_clk",
++			.flags = CLK_IS_CRITICAL,
+ 			.ops = &clk_branch2_ops,
+ 		},
+ 	},
+@@ -6770,6 +6771,7 @@ static struct clk_branch gcc_video_axi1_clk = {
+ 		.enable_mask = BIT(0),
+ 		.hw.init = &(const struct clk_init_data) {
+ 			.name = "gcc_video_axi1_clk",
++			.flags = CLK_IS_CRITICAL,
+ 			.ops = &clk_branch2_ops,
+ 		},
+ 	},
+-- 
+2.38.0
+
