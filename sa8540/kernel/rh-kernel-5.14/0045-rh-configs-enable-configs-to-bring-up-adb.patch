@@ -1,0 +1,123 @@
+From ca85ce7db6569678d56f9712c4cb954375a30d1f Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Wed, 14 Dec 2022 17:46:20 +0530
+Subject: [PATCH] rh-configs: enable configs to bring up adb
+
+USB configs are enabled to bring up adb.
+
+Change-Id: I39e6ad00e616e0587325bb0093c90740a4ea482d
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+---
+ .../custom-overrides/generic/arm/aarch64/CONFIG_USB_CONFIGFS     | 1 +
+ .../generic/arm/aarch64/CONFIG_USB_CONFIGFS_F_FS                 | 1 +
+ .../generic/arm/aarch64/CONFIG_USB_DWC3_DUAL_ROLE                | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_GADGET  | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_HOST    | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_USB_F_ACM        | 1 +
+ .../configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_FS | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_USB_F_NCM        | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_USB_GADGET       | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_USB_LIBCOMPOSITE | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_USB_U_ETHER      | 1 +
+ .../custom-overrides/generic/arm/aarch64/CONFIG_USB_U_SERIAL     | 1 +
+ 12 files changed, 12 insertions(+)
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_CONFIGFS
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_CONFIGFS_F_FS
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_DUAL_ROLE
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_GADGET
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_HOST
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_ACM
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_FS
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_NCM
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_GADGET
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_LIBCOMPOSITE
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_U_ETHER
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_U_SERIAL
+
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_CONFIGFS b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_CONFIGFS
+new file mode 100644
+index 000000000000..1c35389fe39e
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_CONFIGFS
+@@ -0,0 +1 @@
++CONFIG_USB_CONFIGFS=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_CONFIGFS_F_FS b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_CONFIGFS_F_FS
+new file mode 100644
+index 000000000000..fb0a33d05f6e
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_CONFIGFS_F_FS
+@@ -0,0 +1 @@
++CONFIG_USB_CONFIGFS_F_FS=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_DUAL_ROLE b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_DUAL_ROLE
+new file mode 100644
+index 000000000000..a12d6d8c8e81
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_DUAL_ROLE
+@@ -0,0 +1 @@
++CONFIG_USB_DWC3_DUAL_ROLE=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_GADGET b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_GADGET
+new file mode 100644
+index 000000000000..847e8f0461dc
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_GADGET
+@@ -0,0 +1 @@
++# CONFIG_USB_DWC3_GADGET is not set
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_HOST b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_HOST
+new file mode 100644
+index 000000000000..92e6edb505f2
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_DWC3_HOST
+@@ -0,0 +1 @@
++# CONFIG_USB_DWC3_HOST is not set
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_ACM b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_ACM
+new file mode 100644
+index 000000000000..e226447ad8c2
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_ACM
+@@ -0,0 +1 @@
++CONFIG_USB_F_ACM=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_FS b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_FS
+new file mode 100644
+index 000000000000..15cbbbf36446
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_FS
+@@ -0,0 +1 @@
++CONFIG_USB_F_FS=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_NCM b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_NCM
+new file mode 100644
+index 000000000000..ca2b9addb7f1
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_F_NCM
+@@ -0,0 +1 @@
++CONFIG_USB_F_NCM=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_GADGET b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_GADGET
+new file mode 100644
+index 000000000000..438abb02faec
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_GADGET
+@@ -0,0 +1 @@
++CONFIG_USB_GADGET=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_LIBCOMPOSITE b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_LIBCOMPOSITE
+new file mode 100644
+index 000000000000..aa2fdd614035
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_LIBCOMPOSITE
+@@ -0,0 +1 @@
++CONFIG_USB_LIBCOMPOSITE=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_U_ETHER b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_U_ETHER
+new file mode 100644
+index 000000000000..909f04f08b26
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_U_ETHER
+@@ -0,0 +1 @@
++CONFIG_USB_U_ETHER=y
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_U_SERIAL b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_U_SERIAL
+new file mode 100644
+index 000000000000..fd1aa36511a5
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_USB_U_SERIAL
+@@ -0,0 +1 @@
++CONFIG_USB_U_SERIAL=y
+-- 
+2.38.0
+
