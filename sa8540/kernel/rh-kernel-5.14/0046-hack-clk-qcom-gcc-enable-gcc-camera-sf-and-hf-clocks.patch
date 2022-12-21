@@ -1,0 +1,37 @@
+From ecea97a347cc1d229c81cb7b988136fcbe29f42b Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Tue, 20 Dec 2022 15:56:30 +0530
+Subject: [PATCH] hack: clk: qcom: gcc: enable gcc camera sf and hf clocks
+
+Enable gcc_camera_hf_axi_clk and gcc_camera_sf_axi_clk as gcc disables
+it when there is no votes for them in hlos.
+Needs this to be turned on to have DDR frame data for camera usecase.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+---
+ drivers/clk/qcom/gcc-sc8280xp.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/clk/qcom/gcc-sc8280xp.c b/drivers/clk/qcom/gcc-sc8280xp.c
+index 0e9505d62d32..8a3df2e8fe2f 100644
+--- a/drivers/clk/qcom/gcc-sc8280xp.c
++++ b/drivers/clk/qcom/gcc-sc8280xp.c
+@@ -2918,6 +2918,7 @@ static struct clk_branch gcc_camera_hf_axi_clk = {
+ 		.enable_mask = BIT(0),
+ 		.hw.init = &(const struct clk_init_data) {
+ 			.name = "gcc_camera_hf_axi_clk",
++			.flags = CLK_IS_CRITICAL,
+ 			.ops = &clk_branch2_ops,
+ 		},
+ 	},
+@@ -2933,6 +2934,7 @@ static struct clk_branch gcc_camera_sf_axi_clk = {
+ 		.enable_mask = BIT(0),
+ 		.hw.init = &(const struct clk_init_data) {
+ 			.name = "gcc_camera_sf_axi_clk",
++			.flags = CLK_IS_CRITICAL,
+ 			.ops = &clk_branch2_ops,
+ 		},
+ 	},
+-- 
+2.38.0
+
