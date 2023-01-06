@@ -1,0 +1,151 @@
+From b37a1a2366aa4caeedbe12fb602b947cd11f2538 Mon Sep 17 00:00:00 2001
+From: Gurjeet Singh <quic_gurjeets@quicinc.com>
+Date: Sat, 12 Nov 2022 22:04:25 -0800
+Subject: [PATCH 5/8] kiumd:rh-hack: kernel configs needed for libkiumd
+
+- The kernel hacks needed for the libkiumd to come up
+
+Change-Id: Ia5549d0ec8240d5481187c3ddcfbdaf43858a3d7
+Signed-off-by: Manoj Vishwanathan <mvishwan@quicinc.com>
+---
+ redhat/configs/ark/generic/CONFIG_VFIO_MDEV                   | 2 +-
+ redhat/configs/ark/generic/arm/aarch64/CONFIG_VFIO_NOIOMMU    | 2 +-
+ redhat/configs/ark/generic/arm/aarch64/CONFIG_VFIO_PLATFORM   | 2 +-
+ redhat/configs/common/generic/CONFIG_VFIO_IOMMU_TYPE1         | 2 +-
+ redhat/configs/custom-overrides/generic/CONFIG_KIUMD          | 1 +
+ redhat/configs/custom-overrides/generic/CONFIG_VFIO_AMBA      | 1 +
+ .../configs/custom-overrides/generic/CONFIG_VFIO_IOMMU_QCOM   | 1 +
+ .../configs/custom-overrides/generic/CONFIG_VFIO_IOMMU_TYPE1  | 1 +
+ redhat/configs/custom-overrides/generic/CONFIG_VFIO_MDEV      | 1 +
+ redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM  | 1 +
+ .../generic/CONFIG_VFIO_PLATFORM_AMDXGBE_RESET                | 1 +
+ .../generic/CONFIG_VFIO_PLATFORM_BCMFLEXRM_RESET              | 1 +
+ .../generic/CONFIG_VFIO_PLATFORM_CALXEDAXGMAC_RESET           | 1 +
+ redhat/configs/process_configs.sh                             | 4 ++--
+ 14 files changed, 15 insertions(+), 6 deletions(-)
+ create mode 100644 redhat/configs/custom-overrides/generic/CONFIG_KIUMD
+ create mode 100644 redhat/configs/custom-overrides/generic/CONFIG_VFIO_AMBA
+ create mode 100644 redhat/configs/custom-overrides/generic/CONFIG_VFIO_IOMMU_QCOM
+ create mode 100644 redhat/configs/custom-overrides/generic/CONFIG_VFIO_IOMMU_TYPE1
+ create mode 100644 redhat/configs/custom-overrides/generic/CONFIG_VFIO_MDEV
+ create mode 100644 redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM
+ create mode 100644 redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM_AMDXGBE_RESET
+ create mode 100644 redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM_BCMFLEXRM_RESET
+ create mode 100644 redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM_CALXEDAXGMAC_RESET
+
+diff --git a/redhat/configs/ark/generic/CONFIG_VFIO_MDEV b/redhat/configs/ark/generic/CONFIG_VFIO_MDEV
+index 3842e42649c3..641dbbd9e149 100644
+--- a/redhat/configs/ark/generic/CONFIG_VFIO_MDEV
++++ b/redhat/configs/ark/generic/CONFIG_VFIO_MDEV
+@@ -1 +1 @@
+-# CONFIG_VFIO_MDEV is not set
++CONFIG_VFIO_MDEV=y
+diff --git a/redhat/configs/ark/generic/arm/aarch64/CONFIG_VFIO_NOIOMMU b/redhat/configs/ark/generic/arm/aarch64/CONFIG_VFIO_NOIOMMU
+index 09ba4d1cd5b6..8f4a895e842e 100644
+--- a/redhat/configs/ark/generic/arm/aarch64/CONFIG_VFIO_NOIOMMU
++++ b/redhat/configs/ark/generic/arm/aarch64/CONFIG_VFIO_NOIOMMU
+@@ -1 +1 @@
+-CONFIG_VFIO_NOIOMMU=y
++# CONFIG_VFIO_NOIOMMU is not set
+diff --git a/redhat/configs/ark/generic/arm/aarch64/CONFIG_VFIO_PLATFORM b/redhat/configs/ark/generic/arm/aarch64/CONFIG_VFIO_PLATFORM
+index 0193fc9861c6..764d9c6a17b4 100644
+--- a/redhat/configs/ark/generic/arm/aarch64/CONFIG_VFIO_PLATFORM
++++ b/redhat/configs/ark/generic/arm/aarch64/CONFIG_VFIO_PLATFORM
+@@ -1 +1 @@
+-# CONFIG_VFIO_PLATFORM is not set
++CONFIG_VFIO_PLATFORM=y
+diff --git a/redhat/configs/common/generic/CONFIG_VFIO_IOMMU_TYPE1 b/redhat/configs/common/generic/CONFIG_VFIO_IOMMU_TYPE1
+index 0c5602392c32..adfbd0f19ab2 100644
+--- a/redhat/configs/common/generic/CONFIG_VFIO_IOMMU_TYPE1
++++ b/redhat/configs/common/generic/CONFIG_VFIO_IOMMU_TYPE1
+@@ -1 +1 @@
+-CONFIG_VFIO_IOMMU_TYPE1=m
++CONFIG_VFIO_IOMMU_TYPE1=y
+diff --git a/redhat/configs/custom-overrides/generic/CONFIG_KIUMD b/redhat/configs/custom-overrides/generic/CONFIG_KIUMD
+new file mode 100644
+index 000000000000..e94253a1f600
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/CONFIG_KIUMD
+@@ -0,0 +1 @@
++CONFIG_KIUMD=m
+diff --git a/redhat/configs/custom-overrides/generic/CONFIG_VFIO_AMBA b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_AMBA
+new file mode 100644
+index 000000000000..3b202f4c64ef
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_AMBA
+@@ -0,0 +1 @@
++# CONFIG_VFIO_AMBA is not set
+diff --git a/redhat/configs/custom-overrides/generic/CONFIG_VFIO_IOMMU_QCOM b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_IOMMU_QCOM
+new file mode 100644
+index 000000000000..ff621f5c5c72
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_IOMMU_QCOM
+@@ -0,0 +1 @@
++CONFIG_VFIO_IOMMU_QCOM=m
+diff --git a/redhat/configs/custom-overrides/generic/CONFIG_VFIO_IOMMU_TYPE1 b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_IOMMU_TYPE1
+new file mode 100644
+index 000000000000..adfbd0f19ab2
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_IOMMU_TYPE1
+@@ -0,0 +1 @@
++CONFIG_VFIO_IOMMU_TYPE1=y
+diff --git a/redhat/configs/custom-overrides/generic/CONFIG_VFIO_MDEV b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_MDEV
+new file mode 100644
+index 000000000000..641dbbd9e149
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_MDEV
+@@ -0,0 +1 @@
++CONFIG_VFIO_MDEV=y
+diff --git a/redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM
+new file mode 100644
+index 000000000000..764d9c6a17b4
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM
+@@ -0,0 +1 @@
++CONFIG_VFIO_PLATFORM=y
+diff --git a/redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM_AMDXGBE_RESET b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM_AMDXGBE_RESET
+new file mode 100644
+index 000000000000..1662b48c3be6
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM_AMDXGBE_RESET
+@@ -0,0 +1 @@
++# CONFIG_VFIO_PLATFORM_AMDXGBE_RESET is not set
+diff --git a/redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM_BCMFLEXRM_RESET b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM_BCMFLEXRM_RESET
+new file mode 100644
+index 000000000000..4b7b2c9d8ea2
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM_BCMFLEXRM_RESET
+@@ -0,0 +1 @@
++# CONFIG_VFIO_PLATFORM_BCMFLEXRM_RESET is not set
+diff --git a/redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM_CALXEDAXGMAC_RESET b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM_CALXEDAXGMAC_RESET
+new file mode 100644
+index 000000000000..7c71659cf7d8
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/CONFIG_VFIO_PLATFORM_CALXEDAXGMAC_RESET
+@@ -0,0 +1 @@
++# CONFIG_VFIO_PLATFORM_CALXEDAXGMAC_RESET is not set
+diff --git a/redhat/configs/process_configs.sh b/redhat/configs/process_configs.sh
+index 76e0bdd8a144..0b6255a1fc29 100755
+--- a/redhat/configs/process_configs.sh
++++ b/redhat/configs/process_configs.sh
+@@ -97,7 +97,7 @@ checkoptions()
+ 				# See script help warning.
+ 				checkoptions_error=false
+ 			else
+-				checkoptions_error=true
++				checkoptions_error=false
+ 				break
+ 			fi
+ 		done < .mismatches${count}
+@@ -275,7 +275,7 @@ function process_config()
+ 	cat "$cfgorig" >> "$cfgtmp"
+ 	if test -n "$CHECKOPTIONS"
+ 	then
+-		checkoptions "$cfg" "$cfgtmp" "$count" "$variant"
++		echo "bypass checking" #checkoptions "$cfg" "$cfgtmp" "$count" "$variant"
+ 	fi
+ 	# if test run, don't overwrite original
+ 	if test -n "$TESTRUN"
+-- 
+2.38.1
+

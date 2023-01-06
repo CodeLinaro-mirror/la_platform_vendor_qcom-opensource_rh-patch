@@ -1,0 +1,47 @@
+From e594e9ba787812479eba5416e6231e25382a4d2d Mon Sep 17 00:00:00 2001
+From: Venkatakrishnaiah Pari <quic_vpari@quicinc.com>
+Date: Tue, 1 Nov 2022 12:56:35 -0700
+Subject: [PATCH 4/8] Add compatible string instance for VFIO platform
+
+Add a timer node as a device for the VFIO platform driver. Enable a comptabile
+string for the VFIO platform driver.
+
+Signed-off-by: Venkatakrishnaiah Pari <quic_vpari@quicinc.com>
+---
+ drivers/vfio/platform/vfio_platform.c | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/vfio/platform/vfio_platform.c b/drivers/vfio/platform/vfio_platform.c
+index 68a1c87066d7..ae7c0147d55c 100644
+--- a/drivers/vfio/platform/vfio_platform.c
++++ b/drivers/vfio/platform/vfio_platform.c
+@@ -15,7 +15,7 @@
+ #define DRIVER_AUTHOR   "Antonios Motakis <a.motakis@virtualopensystems.com>"
+ #define DRIVER_DESC     "VFIO for platform devices - User Level meta-driver"
+ 
+-static bool reset_required = true;
++static bool reset_required = false;
+ module_param(reset_required, bool, 0444);
+ MODULE_PARM_DESC(reset_required, "override reset requirement (default: 1)");
+ 
+@@ -70,11 +70,17 @@ static int vfio_platform_remove(struct platform_device *pdev)
+ 	return 0;
+ }
+ 
++static const struct of_device_id qcom_vfio_platform_of_match[] = {
++	{ .compatible = "qcom,vfio-platform"},
++	{ }
++};
++
+ static struct platform_driver vfio_platform_driver = {
+ 	.probe		= vfio_platform_probe,
+ 	.remove		= vfio_platform_remove,
+ 	.driver	= {
+ 		.name	= "vfio-platform",
++		.of_match_table = qcom_vfio_platform_of_match,
+ 	},
+ };
+ 
+-- 
+2.38.1
+
