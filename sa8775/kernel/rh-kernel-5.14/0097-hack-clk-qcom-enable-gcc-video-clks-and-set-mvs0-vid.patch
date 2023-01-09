@@ -97,8 +97,8 @@ index 2e658c0a5e66..71197d5d5ae6 100644
 +	//return qcom_cc_really_probe(pdev, &video_cc_lemans_desc, regmap);
 +	ret = qcom_cc_really_probe(pdev, &video_cc_lemans_desc, regmap);
 +	clk_set_rate(video_cc_mvs0_clk.clkr.hw.clk, 560000000);
-+	clk_set_rate(video_cc_mvs1_clk.clkr.hw.clk, 600000000);
 +	clk_set_rate(video_cc_mvs1c_clk.clkr.hw.clk, 600000000);
++	clk_set_rate(video_cc_mvs1_clk.clkr.hw.clk, 600000000);
 +
 +	return ret;
  }
