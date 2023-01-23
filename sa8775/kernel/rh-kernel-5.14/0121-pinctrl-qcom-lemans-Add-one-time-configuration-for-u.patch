@@ -1,0 +1,142 @@
+From 13c068137932e6de79e265164965e69ba7d5bf6e Mon Sep 17 00:00:00 2001
+From: Manoj Vishwanathan <quic_mvishwan@quicinc.com>
+Date: Wed, 9 Nov 2022 08:17:33 -0800
+Subject: [PATCH 1/2] pinctrl: qcom: lemans: Add one time configuration for
+ user mode drivers
+
+User mode drivers need one time pin configuration for APPS TLMM pins and this
+configuration is going to be moved to firmware eventually. Add kernel driver
+support for one time pins configuration.
+
+Change-Id: I40450729cf76a272044c0ae875b4675dd9f53592
+Signed-off-by: Manoj Vishwanathan <quic_mvishwan@quicinc.com>
+---
+ drivers/misc/Kconfig                          | 12 ++++
+ drivers/misc/Makefile                         |  1 +
+ drivers/misc/apps_pinctrl.c                   | 71 +++++++++++++++++++
+ .../generic/arm/aarch64/CONFIG_APPS_PINCTRL   |  1 +
+ 4 files changed, 85 insertions(+)
+ create mode 100644 drivers/misc/apps_pinctrl.c
+ create mode 100644 redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_APPS_PINCTRL
+
+diff --git a/drivers/misc/Kconfig b/drivers/misc/Kconfig
+index d418f8dddf3f..e80b69dfddad 100644
+--- a/drivers/misc/Kconfig
++++ b/drivers/misc/Kconfig
+@@ -231,6 +231,18 @@ config QCOM_COINCELL
+ 	  to maintain PMIC register and RTC state in the absence of
+ 	  external power.
+ 
++config APPS_PINCTRL
++	tristate "APPS_PINCTRL"
++	depends on ARCH_QCOM
++        default m
++	help
++	  Driver to set pinmux for Top Level Mode Multiplexer block (TLMM) pins
++          that cannot be configured from UMD. Set one time pins configuration
++          during the device boot to meet all the user mode driver configuration
++          requirements.
++
++
++
+ config KIUMD
+ 	tristate "QCOM_KIUMD"
+ 	depends on ARCH_QCOM
+diff --git a/drivers/misc/Makefile b/drivers/misc/Makefile
+index 96c8f89ac22b..7af6642c5a5d 100644
+--- a/drivers/misc/Makefile
++++ b/drivers/misc/Makefile
+@@ -59,5 +59,6 @@ obj-$(CONFIG_XILINX_SDFEC)	+= xilinx_sdfec.o
+ obj-$(CONFIG_HISI_HIKEY_USB)	+= hisi_hikey_usb.o
+ obj-$(CONFIG_OPEN_DICE)		+= open-dice.o
+ obj-$(CONFIG_KIUMD) 		+= kiumd.o
++obj-$(CONFIG_APPS_PINCTRL) +=apps_pinctrl.o
+ obj-$(CONFIG_VFIO_IOMMU_QCOM) 	+= vfio_iommu_qcom.o
+ obj-$(CONFIG_IOMMU_CUSTOM_IOVA) += iommu_iova_map.o
+diff --git a/drivers/misc/apps_pinctrl.c b/drivers/misc/apps_pinctrl.c
+new file mode 100644
+index 000000000000..ed7d47fc38ec
+--- /dev/null
++++ b/drivers/misc/apps_pinctrl.c
+@@ -0,0 +1,71 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Copyright (c) 2023 Qualcomm Innovation Center, Inc. All rights reserved.
++ *
++ */
++#include <linux/module.h>
++#include <linux/of_address.h>
++#include <linux/of.h>
++#include <linux/of_platform.h>
++#include <linux/gpio.h>
++#include <linux/of_gpio.h>
++
++static int apps_pinctrl_probe(struct platform_device *pdev)
++{
++        struct pinctrl *pinctrl;
++        struct pinctrl_state *appsdefault;
++        int ret = 0;
++
++        pinctrl = devm_pinctrl_get(&pdev->dev);
++
++        if (IS_ERR_OR_NULL(pinctrl)) {
++                ret = PTR_ERR(pinctrl);
++                dev_err(&pdev->dev, "Failed to get pinctrl, err = %d", ret);
++                return ret;
++        }
++
++        dev_info(&pdev->dev, "get pinctrl succeed\n");
++
++        appsdefault = pinctrl_lookup_state(pinctrl, "default");
++        if (IS_ERR_OR_NULL(appsdefault)) {
++                ret = PTR_ERR(appsdefault);
++                dev_err(&pdev->dev, "Failed to get pinctrl state, err = %d", ret);
++                return ret;
++        }
++
++        ret = pinctrl_select_state(pinctrl, appsdefault);
++
++        if(ret)
++                dev_err(&pdev->dev, "Failed to get pinctrl state, err = %d", ret);
++        else
++                dev_dbg(&pdev->dev, "Set pinctrl state succeeded");
++
++       return (ret);
++}
++
++static int apps_pinctrl_remove(struct platform_device *pdev)
++{
++    return 0;
++}
++
++static const struct of_device_id apps_pinctl_id[] = {
++    {.compatible = "qcom,apps-pinctlr",},
++    {},
++};
++
++static struct platform_driver apps_pinctrl = {
++    .probe = apps_pinctrl_probe,
++    .remove = apps_pinctrl_remove,
++    .driver = {
++            .name = "apps_pinctrl",
++            .of_match_table = apps_pinctl_id,
++            .owner = THIS_MODULE,
++        }
++};
++static int apps_pinctrl_init(void)
++{
++    return platform_driver_register(&apps_pinctrl);
++}
++module_init(apps_pinctrl_init);
++MODULE_DESCRIPTION("apps_pinctrl");
++MODULE_LICENSE("GPL v2");
+diff --git a/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_APPS_PINCTRL b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_APPS_PINCTRL
+new file mode 100644
+index 000000000000..4c2be29f15ac
+--- /dev/null
++++ b/redhat/configs/custom-overrides/generic/arm/aarch64/CONFIG_APPS_PINCTRL
+@@ -0,0 +1 @@
++CONFIG_APPS_PINCTRL=m
+-- 
+2.38.1
+
