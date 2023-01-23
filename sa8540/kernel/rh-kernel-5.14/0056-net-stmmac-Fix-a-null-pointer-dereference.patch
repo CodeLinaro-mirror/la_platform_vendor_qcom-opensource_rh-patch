@@ -1,0 +1,45 @@
+From 21a2da8e4a0aaa87a998d7183e4080845080dd0a Mon Sep 17 00:00:00 2001
+From: Ning Cai <quic_ncai@quicinc.com>
+Date: Mon, 23 Jan 2023 12:44:13 -0800
+Subject: [PATCH] net: stmmac: Fix a null pointer dereference
+
+When stmmac does mdio register, it may retrun phydev without driver.
+It will cause null pointer dereference if calling phydev->drv later.
+Add null pointer check and treat null phydev->drv as invalid case.
+
+Change-Id: I59601c99264e8389abf37874572a0c227b119b28
+Signed-off-by: Ning Cai <quic_ncai@quicinc.com>
+---
+ drivers/net/ethernet/stmicro/stmmac/stmmac_main.c | 2 +-
+ drivers/net/ethernet/stmicro/stmmac/stmmac_mdio.c | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+index fcdcf63..b2ea18d 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
+@@ -1239,7 +1239,7 @@ static int stmmac_init_phy(struct net_device *dev)
+ 		int addr = priv->plat->phy_addr;
+ 
+ 		priv->phydev = mdiobus_get_phy(priv->mii, addr);
+-		if (!priv->phydev) {
++		if (!priv->phydev || !priv->phydev->drv) {
+ 			netdev_err(priv->dev, "no phy at addr %d\n", addr);
+ 			return -ENODEV;
+ 		}
+diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_mdio.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_mdio.c
+index 48b7589..554762f 100644
+--- a/drivers/net/ethernet/stmicro/stmmac/stmmac_mdio.c
++++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_mdio.c
+@@ -509,7 +509,7 @@ int stmmac_mdio_register(struct net_device *ndev)
+ 	for (addr = 0; addr < max_addr; addr++) {
+ 		struct phy_device *phydev = mdiobus_get_phy(new_bus, addr);
+ 
+-		if (!phydev)
++		if (!phydev || !phydev->drv)
+ 			continue;
+ 
+ 		/*
+-- 
+2.7.4
+
