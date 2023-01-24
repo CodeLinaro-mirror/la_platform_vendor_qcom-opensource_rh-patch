@@ -1,0 +1,193 @@
+From ac1995689ba496a40a55e950fac4f2cefcbef1b2 Mon Sep 17 00:00:00 2001
+From: Veera Vegivada <quic_vvegivad@quicinc.com>
+Date: Mon, 2 Jan 2023 15:41:11 +0530
+Subject: [PATCH 2/3] hack: interconnect: qcom: Add keepalive for all bcms in
+ lemans
+
+keepalive keeps minimum active only vote.
+
+Change-Id: I099094969a6788adb93025a3aceb08e41094814d
+Signed-off-by: Veera Vegivada <quic_vvegivad@quicinc.com>
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+---
+ drivers/interconnect/qcom/lemans.c | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+diff --git a/drivers/interconnect/qcom/lemans.c b/drivers/interconnect/qcom/lemans.c
+index e82b27724d51..39aa40a28c9d 100644
+--- a/drivers/interconnect/qcom/lemans.c
++++ b/drivers/interconnect/qcom/lemans.c
+@@ -1680,12 +1680,14 @@ static struct qcom_icc_node srvc_snoc = {
+ 
+ static struct qcom_icc_bcm bcm_acv = {
+ 	.name = "ACV",
++	.keepalive = true,
+ 	.num_nodes = 1,
+ 	.nodes = { &ebi },
+ };
+ 
+ static struct qcom_icc_bcm bcm_ce0 = {
+ 	.name = "CE0",
++	.keepalive = true,
+ 	.num_nodes = 2,
+ 	.nodes = { &qxm_crypto_0, &qxm_crypto_1 },
+ };
+@@ -1699,6 +1701,7 @@ static struct qcom_icc_bcm bcm_cn0 = {
+ 
+ static struct qcom_icc_bcm bcm_cn1 = {
+ 	.name = "CN1",
++	.keepalive = true,
+ 	.num_nodes = 76,
+ 	.nodes = { &qhs_ahb2phy0, &qhs_ahb2phy1,
+ 		   &qhs_ahb2phy2, &qhs_ahb2phy3,
+@@ -1742,6 +1745,7 @@ static struct qcom_icc_bcm bcm_cn1 = {
+ 
+ static struct qcom_icc_bcm bcm_cn2 = {
+ 	.name = "CN2",
++	.keepalive = true,
+ 	.num_nodes = 4,
+ 	.nodes = { &qhs_qup0, &qhs_qup1,
+ 		   &qhs_qup2, &qhs_qup3 },
+@@ -1749,18 +1753,21 @@ static struct qcom_icc_bcm bcm_cn2 = {
+ 
+ static struct qcom_icc_bcm bcm_cn3 = {
+ 	.name = "CN3",
++	.keepalive = true,
+ 	.num_nodes = 2,
+ 	.nodes = { &xs_pcie_0, &xs_pcie_1 },
+ };
+ 
+ static struct qcom_icc_bcm bcm_gna0 = {
+ 	.name = "GNA0",
++	.keepalive = true,
+ 	.num_nodes = 1,
+ 	.nodes = { &qxm_dsp0 },
+ };
+ 
+ static struct qcom_icc_bcm bcm_gnb0 = {
+ 	.name = "GNB0",
++	.keepalive = true,
+ 	.num_nodes = 1,
+ 	.nodes = { &qxm_dsp1 },
+ };
+@@ -1783,6 +1790,7 @@ static struct qcom_icc_bcm bcm_mm0 = {
+ 
+ static struct qcom_icc_bcm bcm_mm1 = {
+ 	.name = "MM1",
++	.keepalive = true,
+ 	.num_nodes = 7,
+ 	.nodes = { &qnm_camnoc_icp, &qnm_camnoc_sf,
+ 		   &qnm_video0, &qnm_video1,
+@@ -1792,36 +1800,42 @@ static struct qcom_icc_bcm bcm_mm1 = {
+ 
+ static struct qcom_icc_bcm bcm_nsa0 = {
+ 	.name = "NSA0",
++	.keepalive = true,
+ 	.num_nodes = 2,
+ 	.nodes = { &qns_hcp, &qns_nsp_gemnoc },
+ };
+ 
+ static struct qcom_icc_bcm bcm_nsa1 = {
+ 	.name = "NSA1",
++	.keepalive = true,
+ 	.num_nodes = 1,
+ 	.nodes = { &qxm_nsp },
+ };
+ 
+ static struct qcom_icc_bcm bcm_nsb0 = {
+ 	.name = "NSB0",
++	.keepalive = true,
+ 	.num_nodes = 2,
+ 	.nodes = { &qns_nspb_gemnoc, &qns_nspb_hcp },
+ };
+ 
+ static struct qcom_icc_bcm bcm_nsb1 = {
+ 	.name = "NSB1",
++	.keepalive = true,
+ 	.num_nodes = 1,
+ 	.nodes = { &qxm_nspb },
+ };
+ 
+ static struct qcom_icc_bcm bcm_pci0 = {
+ 	.name = "PCI0",
++	.keepalive = true,
+ 	.num_nodes = 1,
+ 	.nodes = { &qns_pcie_mem_noc },
+ };
+ 
+ static struct qcom_icc_bcm bcm_qup0 = {
+ 	.name = "QUP0",
++	.keepalive = true,
+ 	.vote_scale = 1,
+ 	.num_nodes = 1,
+ 	.nodes = { &qup0_core_slave },
+@@ -1829,6 +1843,7 @@ static struct qcom_icc_bcm bcm_qup0 = {
+ 
+ static struct qcom_icc_bcm bcm_qup1 = {
+ 	.name = "QUP1",
++	.keepalive = true,
+ 	.vote_scale = 1,
+ 	.num_nodes = 1,
+ 	.nodes = { &qup1_core_slave },
+@@ -1836,6 +1851,7 @@ static struct qcom_icc_bcm bcm_qup1 = {
+ 
+ static struct qcom_icc_bcm bcm_qup2 = {
+ 	.name = "QUP2",
++	.keepalive = true,
+ 	.vote_scale = 1,
+ 	.num_nodes = 2,
+ 	.nodes = { &qup2_core_slave, &qup3_core_slave },
+@@ -1850,6 +1866,7 @@ static struct qcom_icc_bcm bcm_sh0 = {
+ 
+ static struct qcom_icc_bcm bcm_sh2 = {
+ 	.name = "SH2",
++	.keepalive = true,
+ 	.num_nodes = 1,
+ 	.nodes = { &chm_apps },
+ };
+@@ -1863,36 +1880,42 @@ static struct qcom_icc_bcm bcm_sn0 = {
+ 
+ static struct qcom_icc_bcm bcm_sn1 = {
+ 	.name = "SN1",
++	.keepalive = true,
+ 	.num_nodes = 1,
+ 	.nodes = { &qns_gemnoc_gc },
+ };
+ 
+ static struct qcom_icc_bcm bcm_sn2 = {
+ 	.name = "SN2",
++	.keepalive = true,
+ 	.num_nodes = 1,
+ 	.nodes = { &qxs_pimem },
+ };
+ 
+ static struct qcom_icc_bcm bcm_sn3 = {
+ 	.name = "SN3",
++	.keepalive = true,
+ 	.num_nodes = 2,
+ 	.nodes = { &qns_a1noc_snoc, &qnm_aggre1_noc },
+ };
+ 
+ static struct qcom_icc_bcm bcm_sn4 = {
+ 	.name = "SN4",
++	.keepalive = true,
+ 	.num_nodes = 2,
+ 	.nodes = { &qns_a2noc_snoc, &qnm_aggre2_noc },
+ };
+ 
+ static struct qcom_icc_bcm bcm_sn9 = {
+ 	.name = "SN9",
++	.keepalive = true,
+ 	.num_nodes = 2,
+ 	.nodes = { &qns_sysnoc, &qnm_lpass_noc },
+ };
+ 
+ static struct qcom_icc_bcm bcm_sn10 = {
+ 	.name = "SN10",
++	.keepalive = true,
+ 	.num_nodes = 1,
+ 	.nodes = { &xs_qdss_stm },
+ };
+-- 
+2.38.0
+
