@@ -1,0 +1,41 @@
+From b8376cab6a476230c047c147c8b1800e23b2cc2f Mon Sep 17 00:00:00 2001
+From: Mrinmay Sarkar <quic_msarkar@quicinc.com>
+Date: Thu, 19 Jan 2023 17:53:07 +0530
+Subject: [PATCH] PCI: qcom: Add support for sa8775p
+
+Add a new "qcom,pcie-sa8775p" compatible string and reuse the 1.9.0 ops
+for lemans platform.
+
+Change-Id: I0e6e1523d1495600835cf74260e860b6573196d6
+Signed-off-by: Mrinmay Sarkar <quic_msarkar@quicinc.com>
+---
+ drivers/pci/controller/dwc/pcie-qcom.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/drivers/pci/controller/dwc/pcie-qcom.c b/drivers/pci/controller/dwc/pcie-qcom.c
+index 2874689151f3..02d40ddbb9aa 100644
+--- a/drivers/pci/controller/dwc/pcie-qcom.c
++++ b/drivers/pci/controller/dwc/pcie-qcom.c
+@@ -1552,6 +1552,11 @@ static const struct qcom_pcie_cfg sc7280_cfg = {
+ 	.pipe_clk_need_muxing = true,
+ };
+ 
++static const struct qcom_pcie_cfg sa8775p_cfg = {
++	.ops = &ops_1_9_0,
++	.pipe_clk_need_muxing = true,
++};
++
+ static const struct dw_pcie_ops dw_pcie_ops = {
+ 	.link_up = qcom_pcie_link_up,
+ 	.start_link = qcom_pcie_start_link,
+@@ -1736,6 +1741,7 @@ static const struct of_device_id qcom_pcie_match[] = {
+ 	{ .compatible = "qcom,pcie-sm8450-pcie0", .data = &sm8450_pcie0_cfg },
+ 	{ .compatible = "qcom,pcie-sm8450-pcie1", .data = &sm8450_pcie1_cfg },
+ 	{ .compatible = "qcom,pcie-sc7280", .data = &sc7280_cfg },
++	{ .compatible = "qcom,pcie-sa8775p", .data = &sa8775p_cfg },
+ 	{ }
+ };
+ 
+-- 
+2.38.0
+
