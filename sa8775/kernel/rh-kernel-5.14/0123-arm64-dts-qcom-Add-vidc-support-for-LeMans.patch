@@ -1,0 +1,45 @@
+From 9f99ab06fe97ecd1e6b58c9ffa31c064e0b13e5c Mon Sep 17 00:00:00 2001
+From: Yiming Cao <quic_cyiming@quicinc.com>
+Date: Fri, 3 Feb 2023 10:28:47 -0500
+Subject: [PATCH] arm64: dts: qcom: Add vidc support for LeMans
+
+Add vidc device entries for LeMans in DT
+
+Change-Id: I5877a3c006b2385ca4ac2f021d56cf9b851c50c3
+Signed-off-by: Yiming Cao <quic_cyiming@quicinc.com>
+---
+ arch/arm64/boot/dts/qcom/lemans.dtsi | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/lemans.dtsi b/arch/arm64/boot/dts/qcom/lemans.dtsi
+index a888a0a18cfa..47a776060ffa 100644
+--- a/arch/arm64/boot/dts/qcom/lemans.dtsi
++++ b/arch/arm64/boot/dts/qcom/lemans.dtsi
+@@ -2157,6 +2157,24 @@
+ 	};
+ // GFX changes Ends
+ 
++	vidc@aa00000 {
++		compatible = "qcom,vfio-platform";
++		reg = <0x0aa00000 0xF0000>;
++		interrupts = <GIC_SPI 174 IRQ_TYPE_LEVEL_HIGH>;
++
++		/* MMU: non_secure_cb */
++		iommus = <&apps_smmu 0x0880 0x0400>;
++		qcom,iommu-dma-addr-pool = <0x25800000 0xba800000>;
++		dma-coherent;
++	};
++
++	vidc_non_secure_pixel_cb {
++		compatible = "qcom,vfio-platform";
++		iommus = <&apps_smmu 0x0887 0x0400>;
++		qcom,iommu-dma-addr-pool = <0x00100000 0xdff00000>;
++		dma-coherent;
++	};
++
+ 	qupv3_id_0: geniqup@9c0000 {
+ 		compatible = "qcom,geni-se-qup";
+ 		reg = <0x9c0000 0x6000>;
+-- 
+2.17.1
+
