@@ -1,0 +1,73 @@
+From 69a9f9887b7a77f36b5d715e875d035b76e868d1 Mon Sep 17 00:00:00 2001
+From: Shazad Hussain <quic_shazhuss@quicinc.com>
+Date: Mon, 6 Feb 2023 20:28:41 +0530
+Subject: [PATCH] hack: clk: qcom: camcc: set camcc clocks to max_nominal for
+ lemans
+
+set required camcc clocks to max nominal frequency for lemans platform.
+
+Signed-off-by: Shazad Hussain <quic_shazhuss@quicinc.com>
+---
+ arch/arm64/boot/dts/qcom/lemans.dtsi |  1 +
+ drivers/clk/qcom/camcc-lemans.c      | 26 +++++++++++++++++++++++++-
+ 2 files changed, 26 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/lemans.dtsi b/arch/arm64/boot/dts/qcom/lemans.dtsi
+index 2a15d681a93d..7e5e5b765f83 100644
+--- a/arch/arm64/boot/dts/qcom/lemans.dtsi
++++ b/arch/arm64/boot/dts/qcom/lemans.dtsi
+@@ -505,6 +505,7 @@ camcc: clock-controller@ade0000 {
+ 				 <&rpmhcc RPMH_CXO_CLK_A>,
+ 				 <&sleep_clk>;
+ 		power-domains = <&rpmhpd LEMANS_MMCX>;
++		required-opps = <&rpmhpd_opp_nom>;
+ 		#clock-cells = <1>;
+ 		#reset-cells = <1>;
+ 		#power-domain-cells = <1>;
+diff --git a/drivers/clk/qcom/camcc-lemans.c b/drivers/clk/qcom/camcc-lemans.c
+index ca78e70f086d..927fdfe02144 100644
+--- a/drivers/clk/qcom/camcc-lemans.c
++++ b/drivers/clk/qcom/camcc-lemans.c
+@@ -1795,6 +1795,7 @@ MODULE_DEVICE_TABLE(of, cam_cc_lemans_match_table);
+ static int cam_cc_lemans_probe(struct platform_device *pdev)
+ {
+ 	struct regmap *regmap;
++	int ret;
+ 
+ 	regmap = qcom_cc_map(pdev, &cam_cc_lemans_desc);
+ 	if (IS_ERR(regmap))
+@@ -1812,7 +1813,30 @@ static int cam_cc_lemans_probe(struct platform_device *pdev)
+ 	 */
+ 	regmap_update_bits(regmap, 0x131ec, BIT(0), BIT(0));
+ 
+-	return qcom_cc_really_probe(pdev, &cam_cc_lemans_desc, regmap);
++	//return qcom_cc_really_probe(pdev, &cam_cc_lemans_desc, regmap);
++	ret = qcom_cc_really_probe(pdev, &cam_cc_lemans_desc, regmap);
++	clk_set_rate(cam_cc_ipe_clk.clkr.hw.clk, 600000000);
++	clk_set_rate(cam_cc_csid_clk.clkr.hw.clk, 400000000);
++	clk_set_rate(cam_cc_ipe_ahb_clk.clkr.hw.clk, 80000000);
++	clk_set_rate(cam_cc_ipe_fast_ahb_clk.clkr.hw.clk, 400000000);
++	clk_set_rate(cam_cc_icp_clk.clkr.hw.clk, 600000000);
++	clk_set_rate(cam_cc_ife_lite_clk.clkr.hw.clk, 480000000);
++	clk_set_rate(cam_cc_ife_lite_csid_clk.clkr.hw.clk, 400000000);
++	clk_set_rate(cam_cc_ife_lite_cphy_rx_clk.clkr.hw.clk, 400000000);
++	clk_set_rate(cam_cc_sfe_lite_1_clk.clkr.hw.clk, 600000000);
++	clk_set_rate(cam_cc_sfe_lite_0_clk.clkr.hw.clk, 600000000);
++	clk_set_rate(cam_cc_csi0phytimer_clk.clkr.hw.clk, 400000000);
++	clk_set_rate(cam_cc_csi1phytimer_clk.clkr.hw.clk, 400000000);
++	clk_set_rate(cam_cc_csi2phytimer_clk.clkr.hw.clk, 400000000);
++	clk_set_rate(cam_cc_csi3phytimer_clk.clkr.hw.clk, 400000000);
++	clk_set_rate(cam_cc_camnoc_axi_clk.clkr.hw.clk, 400000000);
++	clk_set_rate(cam_cc_cci_0_clk.clkr.hw.clk, 37500000);
++	clk_set_rate(cam_cc_cci_1_clk.clkr.hw.clk, 37500000);
++	clk_set_rate(cam_cc_cci_2_clk.clkr.hw.clk, 37500000);
++	clk_set_rate(cam_cc_cci_3_clk.clkr.hw.clk, 37500000);
++
++	return ret;
++
+ }
+ 
+ static struct platform_driver cam_cc_lemans_driver = {
+-- 
+2.38.0
+
