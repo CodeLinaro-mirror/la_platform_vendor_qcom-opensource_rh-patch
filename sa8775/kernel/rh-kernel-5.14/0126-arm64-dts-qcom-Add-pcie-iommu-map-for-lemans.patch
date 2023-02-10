@@ -1,0 +1,41 @@
+From ab5edf2a20ff2523afddfb4eae6c5ba6743ade1d Mon Sep 17 00:00:00 2001
+From: Mrinmay Sarkar <quic_msarkar@quicinc.com>
+Date: Thu, 9 Feb 2023 22:47:12 +0530
+Subject: [PATCH] arm64: dts: qcom: Add pcie iommu map for lemans
+
+Adding iommu map to enable pcie smmu for lemans.
+
+Signed-off-by: Mrinmay Sarkar <quic_msarkar@quicinc.com>
+---
+ arch/arm64/boot/dts/qcom/lemans.dtsi | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/lemans.dtsi b/arch/arm64/boot/dts/qcom/lemans.dtsi
+index 288c59abcd63..34d100acfed1 100644
+--- a/arch/arm64/boot/dts/qcom/lemans.dtsi
++++ b/arch/arm64/boot/dts/qcom/lemans.dtsi
+@@ -3723,6 +3723,10 @@ pcie0: pci@1c00000{
+ 		phys = <&pcie0_lane>;
+ 		phy-names = "pciephy";
+ 
++		iommus = <&pcie_smmu 0x0000 0x1>;
++		iommu-map = <0x0 &pcie_smmu 0x0000 0x1>,
++			<0x100 &pcie_smmu 0x0001 0x1>;
++
+ 		perst-gpios = <&tlmm 2 GPIO_ACTIVE_LOW>;
+ 		wake-gpios = <&tlmm 0 GPIO_ACTIVE_HIGH>;
+ 
+@@ -3833,6 +3837,10 @@ pcie1: pci@1c10000{
+ 		phys = <&pcie1_lane>;
+ 		phy-names = "pciephy";
+ 
++		iommus = <&pcie_smmu 0x0080 0x1>;
++		iommu-map = <0x0 &pcie_smmu 0x0080 0x1>,
++			<0x100 &pcie_smmu 0x0081 0x1>;
++
+ 		perst-gpios = <&tlmm 4 GPIO_ACTIVE_LOW>;
+ 		wake-gpios = <&tlmm 5 GPIO_ACTIVE_HIGH>;
+ 
+-- 
+2.38.0
+
